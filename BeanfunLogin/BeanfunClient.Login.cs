@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -71,137 +71,394 @@ namespace BeanfunLogin
             public string eventvalidation;
             public Bitmap bitmap;
             public bool oldAppQRCode;
+            public NameValueCollection loginReturnPayload;
+            public string loginReturnUrl;
         }
 
-        public QRCodeClass GetQRCodeValue(string skey, bool oldAppQRCode)
+        private string BuildEntryLoginUrl()
         {
-            string response = this.DownloadString("https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey );
+            string dt = DateTime.Now.ToString("yyyyMMddHHmmss.fff");
+            string url = Uri.EscapeDataString("https://tw.beanfun.com/#");
+            return "https://tw.beanfun.com/beanfun_block/bflogin/default.aspx?service=999999_T0&dt=" + dt + "&url=" + url;
+        }
+
+        private static string TryGetQueryStringValue(string url, string key)
+        {
+            if (string.IsNullOrEmpty(url))
+                return null;
+
+            Match match = Regex.Match(url, "[\\?&]" + Regex.Escape(key) + "=([^&#]+)", RegexOptions.IgnoreCase);
+            if (!match.Success)
+                return null;
+
+            return Uri.UnescapeDataString(match.Groups[1].Value);
+        }
+
+        private static bool IsHtmlLikeResponse(string content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+                return false;
+
+            string text = content.TrimStart();
+            return text.StartsWith("<!DOCTYPE", StringComparison.OrdinalIgnoreCase) ||
+                text.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
+        }
+
+        private string EnsureLoginExchangeKey()
+        {
+            Debug.WriteLine("[QR] Step 1: Request login entry (default.aspx) to generate exchange key.");
+            string response = DownloadString(BuildEntryLoginUrl());
+            string responseUrl = ResponseUri != null ? ResponseUri.ToString() : null;
+            Debug.WriteLine("[QR] Step 1-1: Entry response uri = " + responseUrl);
+
+            string skey = TryGetQueryStringValue(responseUrl, "pSKey");
+            if (string.IsNullOrEmpty(skey))
+                skey = TryGetQueryStringValue(responseUrl, "skey");
+            if (string.IsNullOrEmpty(skey))
+                skey = TryGetQueryStringValue(response, "pSKey");
+            if (string.IsNullOrEmpty(skey))
+                skey = TryGetQueryStringValue(response, "skey");
+            if (string.IsNullOrEmpty(skey))
+            {
+                errmsg = "LoginNoSkey";
+                Debug.WriteLine("[QR] Step 1-2: Failed to parse pSKey/skey from entry response.");
+                return null;
+            }
+
+            Debug.WriteLine("[QR] Step 1-2: Parsed exchange key = " + skey);
+            Headers.Set("Referer", "https://tw.newlogin.beanfun.com/checkin_step2.aspx?skey=" + skey + "&display_mode=2");
+            Debug.WriteLine("[QR] Step 1-3: Visit Login/Index with pSKey to activate InitLogin.");
+            DownloadString("https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+            Debug.WriteLine("[QR] Step 1 done.");
+            return skey;
+        }
+
+        private QRCodeClass GetLegacyQRCodeValue(string skey)
+        {
+            string response = DownloadString("https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
             Regex regex = new Regex("id=\"__VIEWSTATE\" value=\"(.*)\" />");
             if (!regex.IsMatch(response))
-            { this.errmsg = "LoginNoViewstate"; return null; }
+            {
+                errmsg = "LoginNoViewstate";
+                return null;
+            }
             string viewstate = regex.Match(response).Groups[1].Value;
 
             regex = new Regex("id=\"__EVENTVALIDATION\" value=\"(.*)\" />");
             if (!regex.IsMatch(response))
-            { this.errmsg = "LoginNoEventvalidation"; return null; }
+            {
+                errmsg = "LoginNoEventvalidation";
+                return null;
+            }
             string eventvalidation = regex.Match(response).Groups[1].Value;
 
-            //Thread.Sleep(3000);
-
-            string value;
-            string strEncryptData;
-            Stream stream;
-            if (oldAppQRCode)
+            string qrdata = DownloadString("https://tw.newlogin.beanfun.com/generic_handlers/get_qrcodeData.ashx?skey=" + skey + "&startGame=");
+            regex = new Regex("\"strEncryptData\": \"(.*)\"}");
+            if (!regex.IsMatch(qrdata))
             {
-                string qrdata = this.DownloadString($"https://tw.newlogin.beanfun.com/generic_handlers/get_qrcodeData.ashx?skey={skey}&startGame=");
-                regex = new Regex("\"strEncryptData\": \"(.*)\"}");
-                if (!regex.IsMatch(qrdata))
-                { this.errmsg = "LoginNoQrcodedata"; return null; }
-                value = regex.Match(qrdata).Groups[1].Value;
-                strEncryptData = Uri.UnescapeDataString(value);
-
-                stream = this.OpenRead($"http://tw.newlogin.beanfun.com/qrhandler.ashx?u={value}");
-            }
-            else
-            {
-                regex = new Regex("\\$\\(\"#theQrCodeImg\"\\).attr\\(\"src\", \"../(.*)\" \\+ obj.strEncryptData\\);");
-                if (!regex.IsMatch(response))
-                { this.errmsg = "LoginNoHash"; return null; }
-                value = regex.Match(response).Groups[1].Value;
-
-                response = this.DownloadString($"https://tw.newlogin.beanfun.com/generic_handlers/get_qrcodeData.ashx?skey={skey}");
-                //regex = new Regex("\"strEncryptData\": \"(.*)\"}");
-                //if (!regex.IsMatch(response))
-                //{ this.errmsg = "LoginIntResultError"; return null; }
-
-                //strEncryptData = regex.Match(response).Groups[1].Value;
-                var definitions = new { intResult = "", strResult = "", strEncryptData = "", strEncryptBCDOData = "" };
-                var json = JsonConvert.DeserializeAnonymousType(response, definitions);
-                strEncryptData = json.strEncryptData;
-
-                stream = this.OpenRead($"https://tw.newlogin.beanfun.com/{value}{strEncryptData}");
+                errmsg = "LoginNoQrcodedata";
+                return null;
             }
 
-            QRCodeClass res = new QRCodeClass();
-            res.skey = skey;
-            res.viewstate = viewstate;
-            res.eventvalidation = eventvalidation;
-            res.value = strEncryptData;
-            res.bitmap = new Bitmap(stream);
-            res.oldAppQRCode = oldAppQRCode;
+            string value = regex.Match(qrdata).Groups[1].Value;
+            string encryptedData = Uri.UnescapeDataString(value);
+            using (Stream stream = OpenRead("http://tw.newlogin.beanfun.com/qrhandler.ashx?u=" + value))
+            {
+                QRCodeClass result = new QRCodeClass();
+                result.skey = skey;
+                result.viewstate = viewstate;
+                result.eventvalidation = eventvalidation;
+                result.value = encryptedData;
+                result.bitmap = new Bitmap(stream);
+                result.oldAppQRCode = true;
+                return result;
+            }
+        }
 
-            return res;
+        public QRCodeClass GetQRCodeValue(string skey, bool oldAppQRCode)
+        {
+            try
+            {
+                if (oldAppQRCode)
+                    return GetLegacyQRCodeValue(skey);
+
+                if (string.IsNullOrEmpty(skey))
+                    skey = EnsureLoginExchangeKey();
+                if (string.IsNullOrEmpty(skey))
+                {
+                    Debug.WriteLine("[QR] Step 2: Cannot continue because exchange key is empty.");
+                    return null;
+                }
+
+                Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+                Debug.WriteLine("[QR] Step 2: Request InitLogin for QR image.");
+                string response = DownloadString("https://login.beanfun.com/Login/InitLogin");
+                Debug.WriteLine("[QR] Step 2-1: InitLogin raw length = " + response.Length);
+                if (IsHtmlLikeResponse(response))
+                {
+                    errmsg = "LoginInitLoginInvalidHtml";
+                    Debug.WriteLine("[QR] Step 2-1: InitLogin returned HTML (key invalid/expired or blocked).");
+                    return null;
+                }
+
+                JObject jsonData;
+                try
+                {
+                    jsonData = JObject.Parse(response);
+                }
+                catch
+                {
+                    errmsg = "LoginInitLoginJsonParseFailed";
+                    Debug.WriteLine("[QR] Step 2-1: InitLogin JSON parse failed.");
+                    return null;
+                }
+
+                string qrImage = (string)jsonData["ResultData"]?["QRImage"];
+                if (string.IsNullOrEmpty(qrImage))
+                {
+                    errmsg = "LoginNoQrcodedata";
+                    Debug.WriteLine("[QR] Step 2-2: QRImage is empty.");
+                    return null;
+                }
+
+                string deepLink = (string)jsonData["ResultData"]?["DeepLink"] ?? string.Empty;
+                byte[] imageBytes;
+                try
+                {
+                    imageBytes = Convert.FromBase64String(qrImage);
+                }
+                catch
+                {
+                    errmsg = "QRCodeDecodeFailed";
+                    Debug.WriteLine("[QR] Step 2-3: Base64 QR decode failed.");
+                    return null;
+                }
+
+                Bitmap bitmap;
+                using (MemoryStream stream = new MemoryStream(imageBytes))
+                using (Bitmap source = new Bitmap(stream))
+                    bitmap = new Bitmap(source);
+
+                QRCodeClass result = new QRCodeClass();
+                result.skey = skey;
+                result.viewstate = string.Empty;
+                result.eventvalidation = string.Empty;
+                result.value = deepLink;
+                result.bitmap = bitmap;
+                result.oldAppQRCode = false;
+                Debug.WriteLine("[QR] Step 2 done: QR image prepared.");
+                return result;
+            }
+            catch (Exception e)
+            {
+                errmsg = "LoginUnknown\n\n" + e.Message + "\n" + e.StackTrace;
+                Debug.WriteLine("[QR] Step 2 exception: " + e.Message);
+                return null;
+            }
+        }
+
+        private string LegacyQRCodeLogin(QRCodeClass qrcodeclass)
+        {
+            string skey = qrcodeclass.skey;
+            Headers.Set("Referer", "https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
+            redirect = false;
+            byte[] data;
+            try
+            {
+                data = DownloadData("https://tw.newlogin.beanfun.com/login/qr_step2.aspx?skey=" + skey);
+            }
+            finally
+            {
+                redirect = true;
+            }
+
+            string response = Encoding.UTF8.GetString(data);
+            Debug.Write(response);
+            Regex regex = new Regex("akey=(.*)&authkey");
+            if (!regex.IsMatch(response))
+            {
+                errmsg = "AKeyParseFailed";
+                return null;
+            }
+            string akey = regex.Match(response).Groups[1].Value;
+
+            regex = new Regex("authkey=(.*)&");
+            if (!regex.IsMatch(response))
+            {
+                errmsg = "authkeyParseFailed";
+                return null;
+            }
+            string authkey = regex.Match(response).Groups[1].Value;
+            Debug.WriteLine(authkey);
+            DownloadString("https://tw.newlogin.beanfun.com/login/final_step.aspx?akey=" + akey + "&authkey=" + authkey + "&bfapp=1");
+            return akey;
         }
 
         private string QRCodeLogin(QRCodeClass qrcodeclass)
         {
             try
             {
-                string skey = qrcodeclass.skey;
-                
-                this.Headers.Set("Referer", @"https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
-                this.redirect = false;
-                byte[] tmp2 = this.DownloadData("https://tw.newlogin.beanfun.com/login/qr_step2.aspx?skey=" + skey);
-                this.redirect = true;
-                string response2 = Encoding.UTF8.GetString(tmp2);
-                Debug.Write(response2);
-                Regex regex2 = new Regex("akey=(.*)&authkey");
-                if (!regex2.IsMatch(response2))
-                { this.errmsg = "AKeyParseFailed"; return null; }
-                string akey = regex2.Match(response2).Groups[1].Value;
+                if (qrcodeclass.oldAppQRCode)
+                    return LegacyQRCodeLogin(qrcodeclass);
 
-                regex2 = new Regex("authkey=(.*)&");
-                if (!regex2.IsMatch(response2))
-                { this.errmsg = "authkeyParseFailed"; return null; }
-                string authkey = regex2.Match(response2).Groups[1].Value;
-                Debug.WriteLine(authkey);
-                string test = this.DownloadString("https://tw.newlogin.beanfun.com/login/final_step.aspx?akey="+akey+"&authkey="+ authkey+"&bfapp=1");
-                return akey;
+                string skey = qrcodeclass.skey;
+
+                Debug.WriteLine("[QR] Step 4: Finalize QR login after CheckLoginStatus=Success.");
+                Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+                Debug.WriteLine("[QR] Step 4-1: Request /QRLogin/QRLogin.");
+                string response = DownloadString("https://login.beanfun.com/QRLogin/QRLogin");
+                Debug.WriteLine("[QR] Step 4-1 response: " + response);
+                if (IsHtmlLikeResponse(response))
+                {
+                    errmsg = "QRCodeLoginStepInvalidHtml";
+                    Debug.WriteLine("[QR] Step 4-1 failed: response is HTML.");
+                    return null;
+                }
+
+                Debug.WriteLine("[QR] Step 4-2: Request /Login/SendLogin.");
+                response = DownloadString("https://login.beanfun.com/Login/SendLogin");
+                Debug.WriteLine("[QR] Step 4-2 response length: " + response.Length);
+                if (IsHtmlLikeResponse(response) && !Regex.IsMatch(response, "<form", RegexOptions.IgnoreCase))
+                {
+                    errmsg = "SendLoginHtmlNotForm";
+                    Debug.WriteLine("[QR] Step 4-2 failed: SendLogin is not form page.");
+                    return null;
+                }
+
+                Regex formRegex = new Regex("<form[^>]*id=[\"']form1[\"'][^>]*action=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
+                Match formMatch = formRegex.Match(response);
+                if (!formMatch.Success)
+                {
+                    formRegex = new Regex("<form[^>]*action=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
+                    formMatch = formRegex.Match(response);
+                }
+
+                string returnUrl = formMatch.Success ? formMatch.Groups[1].Value : "https://tw.beanfun.com/beanfun_block/bflogin/return.aspx";
+                if (returnUrl.StartsWith("/"))
+                    returnUrl = "https://tw.beanfun.com" + returnUrl;
+                Debug.WriteLine("[QR] Step 4-3: Parsed form action = " + returnUrl);
+
+                NameValueCollection payload = new NameValueCollection();
+                Regex inputRegex = new Regex("<input[^>]*name=[\"']([^\"']+)[\"'][^>]*value=[\"']([^\"']*)[\"'][^>]*>", RegexOptions.IgnoreCase);
+                foreach (Match input in inputRegex.Matches(response))
+                {
+                    if (!payload.AllKeys.Contains(input.Groups[1].Value))
+                        payload.Add(input.Groups[1].Value, WebUtility.HtmlDecode(input.Groups[2].Value));
+                }
+
+                payload["SessionKey"] = skey;
+                if (payload["ServiceAccountSN"] == null)
+                    payload["ServiceAccountSN"] = "0";
+                if (payload["ServiceCode"] == null)
+                    payload["ServiceCode"] = string.Empty;
+                if (payload["ServiceRegion"] == null)
+                    payload["ServiceRegion"] = string.Empty;
+
+                string authkey = payload["AuthKey"];
+                if (string.IsNullOrEmpty(authkey))
+                {
+                    errmsg = "SendLoginNoAuthKey";
+                    Debug.WriteLine("[QR] Step 4-4 failed: AuthKey not found in SendLogin form.");
+                    return null;
+                }
+
+                qrcodeclass.loginReturnPayload = payload;
+                qrcodeclass.loginReturnUrl = returnUrl;
+                Debug.WriteLine("[QR] Step 4 done: AuthKey parsed and return payload prepared.");
+                return authkey;
             }
             catch (Exception e)
             {
                 this.errmsg = "LoginUnknown\n\n" + e.Message + "\n" + e.StackTrace;
+                Debug.WriteLine("[QR] Step 4 exception: " + e.Message);
                 return null;
             }
+        }
+
+        private int LegacyQRCodeCheckLoginStatus(QRCodeClass qrcodeclass)
+        {
+            Headers.Set("Referer", "https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + qrcodeclass.skey);
+            NameValueCollection payload = new NameValueCollection();
+            payload.Add("data", qrcodeclass.value);
+            string response = Encoding.UTF8.GetString(UploadValues("https://tw.bfapp.beanfun.com/api/Check/CheckLoginStatus", payload));
+
+            JObject jsonData;
+            try
+            {
+                jsonData = JObject.Parse(response);
+            }
+            catch
+            {
+                errmsg = "LoginJsonParseFailed";
+                return -1;
+            }
+
+            string result = (string)jsonData["ResultMessage"];
+            Debug.WriteLine(result);
+            if (result == "Failed")
+                return 0;
+            if (result == "Token Expired")
+                return -2;
+            if (result == "Success")
+                return 1;
+
+            errmsg = response;
+            return -1;
         }
 
         public int QRCodeCheckLoginStatus(QRCodeClass qrcodeclass)
         {
             try
             {
+                if (qrcodeclass.oldAppQRCode)
+                    return LegacyQRCodeCheckLoginStatus(qrcodeclass);
+
                 string skey = qrcodeclass.skey;
-                string result;
-                this.Headers.Set("Referer", @"https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
-
-                NameValueCollection payload = new NameValueCollection();
-                payload.Add(qrcodeclass.oldAppQRCode ? "data" : "status", qrcodeclass.value);
-                //Debug.WriteLine(qrcodeclass.value);
-
-                string response = Encoding.UTF8.GetString(this.UploadValues(qrcodeclass.oldAppQRCode ? "https://tw.bfapp.beanfun.com/api/Check/CheckLoginStatus" : "https://tw.newlogin.beanfun.com/generic_handlers/CheckLoginStatus.ashx", payload));
-                JObject jsonData;
-                try { jsonData = JObject.Parse(response); }
-                catch { this.errmsg = "LoginJsonParseFailed"; return -1; }
-
-                result = (string)jsonData["ResultMessage"];
-                Debug.WriteLine(result);
-                if (result == "Failed")
-                    return 0;
-                else if (result == "Token Expired")
+                Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+                Debug.WriteLine("[QR] Step 3: CheckLoginStatus polling...");
+                string response = DownloadString("https://login.beanfun.com/QRLogin/CheckLoginStatus");
+                Debug.WriteLine("[QR] Step 3 response: " + response);
+                if (IsHtmlLikeResponse(response))
                 {
-                    //this.errmsg = "登入逾時，請重新取得QRCode";
+                    Debug.WriteLine("[QR] Step 3 result: HTML response => treat as key expired/invalid.");
                     return -2;
                 }
-                else if (result == "Success")
-                    return 1;
-                else
+
+                JObject jsonData;
+                try { jsonData = JObject.Parse(response); }
+                catch
                 {
-                    this.errmsg = response;
+                    errmsg = "LoginJsonParseFailed";
+                    Debug.WriteLine("[QR] Step 3 failed: JSON parse error.");
                     return -1;
+                }
+
+                string result = (string)jsonData["ResultMessage"];
+                Debug.WriteLine("[QR] Step 3 parsed ResultMessage = " + result);
+                switch (result)
+                {
+                    case "Failed":
+                    case "Wait Login":
+                        Debug.WriteLine("[QR] Step 3 result: waiting for scan.");
+                        return 0;
+                    case "Success":
+                        Debug.WriteLine("[QR] Step 3 result: login confirmed by app.");
+                        return 1;
+                    default:
+                        if (string.Equals(result, "Token Expired", StringComparison.OrdinalIgnoreCase))
+                        {
+                            Debug.WriteLine("[QR] Step 3 result: token expired.");
+                            return -2;
+                        }
+                        errmsg = response;
+                        Debug.WriteLine("[QR] Step 3 result: unexpected payload.");
+                        return -1;
                 }
             }
             catch (Exception e)
             {
                 this.errmsg = "Network Error on QRCode checking login status\n\n" + e.Message + "\n" + e.StackTrace;
+                Debug.WriteLine("[QR] Step 3 exception: " + e.Message);
             }
 
             return -1;
@@ -209,17 +466,7 @@ namespace BeanfunLogin
 
         public string GetSessionkey()
         {
-            string response = this.DownloadString("https://tw.beanfun.com/beanfun_block/bflogin/default.aspx?service=999999_T0");
-            //this.DownloadString(this.ResponseHeaders["Location"]);
-            //this.DownloadString(this.ResponseHeaders["Location"]);
-            //response = this.ResponseHeaders["Location"];
-            response = this.ResponseUri.ToString();
-            if (response == null)
-            { this.errmsg = "LoginNoResponse"; return null; }
-            Regex regex = new Regex("skey=(.*)&display");
-            if (!regex.IsMatch(response))
-            { this.errmsg = "LoginNoSkey"; return null; }
-            return regex.Match(response).Groups[1].Value;
+            return EnsureLoginExchangeKey();
         }
 
         public void Login(string id, string pass, int loginMethod, QRCodeClass qrcodeClass = null, string service_code = "610074", string service_region = "T9")
@@ -254,19 +501,33 @@ namespace BeanfunLogin
                 if (akey == null)
                     return;
 
-                NameValueCollection payload = new NameValueCollection();
-                payload.Add("SessionKey", skey);
-                payload.Add("AuthKey", akey);
+                NameValueCollection payload;
+                string returnUrl = "https://tw.beanfun.com/beanfun_block/bflogin/return.aspx";
+                if (loginMethod == (int)LoginMethod.QRCode && qrcodeClass != null && qrcodeClass.loginReturnPayload != null)
+                {
+                    payload = qrcodeClass.loginReturnPayload;
+                    if (!string.IsNullOrEmpty(qrcodeClass.loginReturnUrl))
+                        returnUrl = qrcodeClass.loginReturnUrl;
+                }
+                else
+                {
+                    payload = new NameValueCollection();
+                    payload.Add("SessionKey", skey);
+                    payload.Add("AuthKey", akey);
+                }
                 Debug.WriteLine(skey);
                 Debug.WriteLine(akey);
-                response = Encoding.UTF8.GetString(this.UploadValues("https://tw.beanfun.com/beanfun_block/bflogin/return.aspx", payload));
+                response = Encoding.UTF8.GetString(this.UploadValues(returnUrl, payload));
                 Debug.WriteLine(response);
-                response = this.DownloadString("https://tw.beanfun.com/" + this.ResponseHeaders["Location"]);
-                Debug.WriteLine(response);
+                if (ResponseHeaders["Location"] != null)
+                {
+                    response = DownloadString("https://tw.beanfun.com/" + ResponseHeaders["Location"]);
+                    Debug.WriteLine(response);
+                }
                 Debug.WriteLine(this.ResponseHeaders);
 
                 this.webtoken = this.GetCookie("bfWebToken");
-                if (this.webtoken == "")
+                if (string.IsNullOrEmpty(this.webtoken))
                 { this.errmsg = "LoginNoWebtoken"; return; }
 
                 GetAccounts(service_code, service_region, false);

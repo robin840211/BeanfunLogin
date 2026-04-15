@@ -104,6 +104,18 @@ namespace BeanfunLogin
                 text.StartsWith("<html", StringComparison.OrdinalIgnoreCase);
         }
 
+        private static string TryExtractRequestVerificationToken(string html)
+        {
+            if (string.IsNullOrEmpty(html))
+                return null;
+
+            Match match = Regex.Match(html, "<input[^>]*name=[\"']__RequestVerificationToken[\"'][^>]*value=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
+            if (!match.Success)
+                return null;
+
+            return WebUtility.HtmlDecode(match.Groups[1].Value);
+        }
+
         private string EnsureLoginExchangeKey()
         {
             Debug.WriteLine("[QR] Step 1: Request login entry (default.aspx) to generate exchange key.");
@@ -128,7 +140,12 @@ namespace BeanfunLogin
             Debug.WriteLine("[QR] Step 1-2: Parsed exchange key = " + skey);
             Headers.Set("Referer", "https://tw.newlogin.beanfun.com/checkin_step2.aspx?skey=" + skey + "&display_mode=2");
             Debug.WriteLine("[QR] Step 1-3: Visit Login/Index with pSKey to activate InitLogin.");
-            DownloadString("https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+            string indexResponse = DownloadString("https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+            requestVerificationToken = TryExtractRequestVerificationToken(indexResponse);
+            if (string.IsNullOrEmpty(requestVerificationToken))
+                Debug.WriteLine("[QR] Step 1-4: __RequestVerificationToken not found on Login/Index.");
+            else
+                Debug.WriteLine("[QR] Step 1-4: __RequestVerificationToken captured, length = " + requestVerificationToken.Length);
             Debug.WriteLine("[QR] Step 1 done.");
             return skey;
         }
@@ -416,7 +433,19 @@ namespace BeanfunLogin
                 string skey = qrcodeclass.skey;
                 Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
                 Debug.WriteLine("[QR] Step 3: CheckLoginStatus polling...");
-                string response = DownloadString("https://login.beanfun.com/QRLogin/CheckLoginStatus");
+                Headers.Remove("requestverificationtoken");
+                if (!string.IsNullOrEmpty(requestVerificationToken))
+                {
+                    Headers.Set("requestverificationtoken", requestVerificationToken);
+                    Debug.WriteLine("[QR] Step 3 header: requestverificationtoken attached.");
+                }
+                else
+                {
+                    Debug.WriteLine("[QR] Step 3 header: requestverificationtoken is empty.");
+                }
+                // string response = DownloadString("https://login.beanfun.com/QRLogin/CheckLoginStatus");
+                string response = Encoding.UTF8.GetString(UploadValues("https://login.beanfun.com/QRLogin/CheckLoginStatus", new NameValueCollection()));
+                // Headers.Remove("requestverificationtoken");
                 Debug.WriteLine("[QR] Step 3 response: " + response);
                 if (IsHtmlLikeResponse(response))
                 {

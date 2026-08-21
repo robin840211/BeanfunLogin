@@ -265,17 +265,13 @@ namespace BeanfunLogin
                 string acc = this.bfClient.accountList[index].sacc;
                 this.Text = "進行遊戲 - " + WebUtility.HtmlDecode(this.bfClient.accountList[index].sname);
 
-                try
-                {
-                    Clipboard.SetText(acc);
-                }
-                catch
-                {
-                    return;
-                }
+                this.textBox3.Text = this.otp;
 
-                IntPtr hWnd;
-                if (autoPaste.Checked == true && (hWnd = WindowsAPI.FindWindow(null, "MapleStory")) != IntPtr.Zero)
+                IntPtr hWnd = WindowsAPI.FindWindow(null, "MapleStory");
+                bool pasteToGame = autoPaste.Checked == true && hWnd != IntPtr.Zero;
+                bool accountPasted = false;
+                bool accountCopyFailed = false;
+                if (pasteToGame && TrySetClipboardText(acc, "自動複製遊戲帳號"))
                 {
                     WindowsAPI.SetForegroundWindow(hWnd);
 
@@ -288,22 +284,17 @@ namespace BeanfunLogin
 
                     WindowsAPI.keybd_event(VK_TAB, 0, KEYEVENTF_EXTENDEDKEY, 0);
                     WindowsAPI.keybd_event(VK_TAB, 0, KEYEVENTF_KEYUP, 0);
+                    accountPasted = true;
+                }
+                else if (pasteToGame)
+                {
+                    accountCopyFailed = true;
                 }
 
-                this.textBox3.Text = this.otp;
-                try
+                bool otpCopied = TrySetClipboardText(textBox3.Text, "複製遊戲密碼", !accountCopyFailed);
+                if (accountPasted && otpCopied)
                 {
-                    Clipboard.SetText(textBox3.Text);
-                }
-                catch
-                {
-                    return;
-                }
-
-                Thread.Sleep(250);
-
-                if (autoPaste.Checked == true && (hWnd = WindowsAPI.FindWindow(null, "MapleStory")) != IntPtr.Zero)
-                {
+                    Thread.Sleep(250);
                     WindowsAPI.keybd_event(VK_CONTROL, 0x9d, KEYEVENTF_EXTENDEDKEY, 0);
                     WindowsAPI.keybd_event(VK_V, 0x9e, 0, 0);
                     Thread.Sleep(200);
@@ -323,6 +314,40 @@ namespace BeanfunLogin
 
             if (Properties.Settings.Default.keepLogged && !this.pingWorker.IsBusy)
                 this.pingWorker.RunWorkerAsync();
+        }
+
+        private bool TrySetClipboardText(string text, string operation, bool showError = true)
+        {
+            if (string.IsNullOrEmpty(text))
+                return false;
+
+            try
+            {
+                Clipboard.SetText(text);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.WriteLine(
+                    "[Clipboard] " + operation + " failed. Type=" + e.GetType().FullName +
+                    ", HRESULT=0x" + e.HResult.ToString("X8") +
+                    ", Apartment=" + Thread.CurrentThread.GetApartmentState() +
+                    ", Message=" + e.Message);
+                if (showError)
+                {
+                    MessageBox.Show(
+                        "無法存取系統剪貼簿，內容未自動複製。\r\n" +
+                        "若正在取得遊戲密碼，密碼仍會顯示在主畫面，可改用手動輸入。\r\n\r\n" +
+                        "操作：" + operation + "\r\n" +
+                        "錯誤：" + e.GetType().Name + "\r\n" +
+                        "HRESULT：0x" + e.HResult.ToString("X8") + "\r\n" +
+                        e.Message,
+                        "剪貼簿存取失敗",
+                        MessageBoxButtons.OK,
+                        MessageBoxIcon.Warning);
+                }
+                return false;
+            }
         }
 
         // Ping to Beanfun website.

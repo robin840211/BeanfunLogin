@@ -501,28 +501,16 @@ namespace BeanfunLogin
         private void textBox3_OnClick(object sender, EventArgs e)
         {
             if (textBox3.Text == "" || textBox3.Text == "獲取失敗") return;
-            try
-            {
-                Clipboard.SetText(textBox3.Text);
-            }
-            catch
-            {
-
-            }
+            TrySetClipboardText(textBox3.Text, "點選密碼欄位");
         }
 
         private void listView1_DoubleClick(object sender, EventArgs e)
         {
             if (listView1.SelectedItems.Count == 1)
             {
-                try
-                {
-                    Clipboard.SetText(this.bfClient.accountList[this.listView1.SelectedItems[0].Index].sacc);
-                }
-                catch
-                {
-
-                }
+                TrySetClipboardText(
+                    this.bfClient.accountList[this.listView1.SelectedItems[0].Index].sacc,
+                    "雙擊遊戲帳號");
             }
         }
 

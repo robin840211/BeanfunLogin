@@ -1,0 +1,77 @@
+name: Build and release
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    outputs:
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: microsoft/setup-msbuild@v3
+      - name: Restore dependencies
+        run: nuget restore BeanfunLogin.sln -NonInteractive
+      - name: Build Debug and Release
+        run: |
+          foreach ($config in 'Debug', 'Release') {
+            msbuild BeanfunLogin.sln /p:Configuration=$config '/p:Platform=Any CPU'
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+      - name: Verify version and package Release
+        id: package
+        run: |
+          $exe = Get-Item BeanfunLogin/bin/Release/BeanfunLogin.exe
+          $version = [Reflection.AssemblyName]::GetAssemblyName($exe.FullName).Version.ToString(3)
+          $source = Get-Content BeanfunLogin/Properties/AssemblyInfo.cs -Raw
+          if ($source -notmatch '(?m)^\[assembly: AssemblyVersion\("([0-9]+\.[0-9]+\.[0-9]+)"\)\]\s*$' -or $Matches[1] -cne $version) {
+            throw "Expected a three-part AssemblyVersion matching $version"
+          }
+          if (@(Get-ChildItem $exe.DirectoryName -File).Count -ne 1) { throw 'Expected a single Release EXE' }
+          msbuild WiX/WiXInstaller.wixproj /p:Configuration=Release /p:Platform=x86 /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          New-Item dist -ItemType Directory
+          Copy-Item $exe.FullName, WiX/bin/Release/BeanfunLogin.msi dist
+          Compress-Archive $exe.FullName "dist/BeanfunLogin-v$version.zip"
+          "version=$version" >> $env:GITHUB_OUTPUT
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+        with:
+          name: release
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-beanfunlogin
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+          path: dist
+      - name: Publish the verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tag="Release-$VERSION"
+          refs=$(gh api "repos/$GH_REPO/git/matching-refs/tags/$tag" --jq '.[].ref')
+          if grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+            echo "::error::Tag $tag already exists"
+            exit 1
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" --title "BeanfunLogin $VERSION" \
+            --generate-notes dist/BeanfunLogin.exe "dist/BeanfunLogin-v$VERSION.zip" dist/BeanfunLogin.msi

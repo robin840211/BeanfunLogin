@@ -25,6 +25,13 @@ Login to Beanfun and MapleStory without browsers, using 3DES to encrypt the stor
 msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:Platform=x86 /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
 ```
 
+### GitHub Actions 發布
+
+1. 在 `BeanfunLogin/Properties/AssemblyInfo.cs` 設定三段式 `AssemblyVersion`，例如 `1.12.0`。
+2. 推送分支後，GitHub Actions 會自動驗證 Debug、Release 與 MSI 建置。
+3. 確認要發布的提交已在 `master`，到 GitHub 的 **Actions → Build and release → Run workflow**，選擇 `master` 執行。
+4. 建置通過後，工作流程會為該次提交建立 Tag（例如 `Release-1.12.0`）與 GitHub Release，附上 EXE、ZIP 和 MSI。若 Tag 已存在，發布會停止。
+
 ### Collaborators
 - [@xnum](https://github.com/xnum)
 

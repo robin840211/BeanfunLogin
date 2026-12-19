@@ -20,11 +20,3 @@ artifacts:
   name: BeanfunLogin
 - path: Wix\bin\Release\BeanfunLogin.msi
   name: Installer
-deploy:
-- provider: GitHub
-  release: $(appveyor_repo_tag_name)
-  auth_token:
-    secure: cQZ4LdC6ouImg7hZpXhi44OLcMjrD+tmowA5MDwNeMXmVO9P/sUtUU5/EJVxt253
-  draft: false
-  on:
-    appveyor_repo_tag: true

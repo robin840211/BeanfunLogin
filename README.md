@@ -27,6 +27,8 @@ msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:Platform=x86 /p:Def
 
 ### GitHub Actions 發布
 
+[推送與發布手冊](RELEASING.md)
+
 1. 在 `BeanfunLogin/Properties/AssemblyInfo.cs` 設定三段式 `AssemblyVersion`，例如 `1.12.0`。
 2. 推送分支後，GitHub Actions 會自動驗證 Debug、Release 與 MSI 建置。
 3. 確認要發布的提交已在 `master`，到 GitHub 的 **Actions → Build and release → Run workflow**，選擇 `master` 執行。

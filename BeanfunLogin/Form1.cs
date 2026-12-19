@@ -52,7 +52,8 @@ namespace BeanfunLogin
 
             InitializeComponent();
             init();
-            CheckForUpdate();
+            LoadGameList();
+            Shown += CheckForUpdate;
         }
 
         public void ShowToolTip(IWin32Window ui, string title, string des, int iniDelay = 2000, bool repeat = false)
@@ -140,7 +141,7 @@ namespace BeanfunLogin
         {
             try
             {
-                this.Text = $"BeanfunLogin - v{ currentVersion.Major }.{ currentVersion.Minor }.{ currentVersion.Build } ({ currentVersion.Revision })";
+                this.Text = "BeanfunLogin - v" + currentVersion.ToString(3);
                 this.AcceptButton = this.loginButton;
                 this.bfClient = null;
                 this.accountManager = new AccountManager();
@@ -225,13 +226,13 @@ namespace BeanfunLogin
             }
         }
 
-        public void CheckForUpdate()
+        private void LoadGameList()
         {
             try
             {
-                WebClient wc = new WebClient();
-                
-                string res = Encoding.UTF8.GetString(wc.DownloadData("https://tw.beanfun.com/game_zone/"));
+                string res;
+                using (var wc = new WebClient())
+                    res = Encoding.UTF8.GetString(wc.DownloadData("https://tw.beanfun.com/game_zone/"));
                 Regex reg = new Regex("Services.ServiceList = (.*);");
                 // Dirty hacky code copied from the url above.
                 string json = "[{\"ServiceCode\":\"611639\",\"ServiceRegion\":\"T0\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"天堂國際伺服器\",\"ServiceWebsiteURL\":\"https://tw.beanfun.com/lineagenew\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"https://images.beanfun.com/GameZone/20190807113741791_xl.jpg\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20190807113741791.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20190807183837199_s.jpg\",\"ServiceDownloadURL\":\"https://tw.hicdn.beanfun.com/beanfun/GamaWWW/lineagenew/remastered/download/index.html\",\"IsHotGame\":false,\"IsNewGame\":true,\"ServiceStartMode\":0,\"ServiceName\":\"天堂國際伺服器\"},{\"ServiceCode\":\"611653\",\"ServiceRegion\":\"VA\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"新龍之谷\",\"ServiceWebsiteURL\":\"https://dragonnest.beanfun.com/\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"https://images.beanfun.com/GameZone/20191007120943878_xl.jpg\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20191007120943878.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20191007120943878_s.jpg\",\"ServiceDownloadURL\":\"https://tw.beanfun.com/DragonNest/beginner.aspx\",\"IsHotGame\":true,\"IsNewGame\":true,\"ServiceStartMode\":0,\"ServiceName\":\"新龍之谷\"},{\"ServiceCode\":\"600035\",\"ServiceRegion\":\"T7\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"天堂\",\"ServiceWebsiteURL\":\"https://tw.beanfun.com/lineage\",\"ServiceForumPageURL\":null,\"ServiceRank\":1,\"ServiceXLargeImageName\":\"\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20120928124510872.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20120928124510872_s.jpg\",\"ServiceDownloadURL\":\"https://tw-event.beanfun.com/lineage/Download/Index.aspx\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"天堂\"},{\"ServiceCode\":\"600037\",\"ServiceRegion\":\"T7\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"天堂。健康伺服器\",\"ServiceWebsiteURL\":\"https://tw.beanfun.com/lineage\",\"ServiceForumPageURL\":null,\"ServiceRank\":3,\"ServiceXLargeImageName\":\"\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20120928124542747.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20120928124542747_s.jpg\",\"ServiceDownloadURL\":\"https://tw.dl.lineage.beanfun.com/Lineage/TW_Lineage_8.1C7m19d.EXE\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"天堂。健康伺服器\"},{\"ServiceCode\":\"600041\",\"ServiceRegion\":\"BE\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"天堂免費伺服器\",\"ServiceWebsiteURL\":\"https://tw.beanfun.com/LineageFree\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"https://images.beanfun.com/GameZone/20140206185307780_xl.jpg\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20140206185307780.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20140206185307780_s.jpg\",\"ServiceDownloadURL\":\"https://tw-event.beanfun.com/lineage/Download/Index.aspx\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"天堂。免費伺服器\"},{\"ServiceCode\":\"610074\",\"ServiceRegion\":\"T9\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"新楓之谷 MapleStory\",\"ServiceWebsiteURL\":\"https://maplestory.beanfun.com/\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"https://images.beanfun.com/GameZone/20140714122314126_xl.jpg\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20170110120804222.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20130531183006245_s.jpg\",\"ServiceDownloadURL\":\"https://maplestory.beanfun.com/download\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"新楓之谷 Maplestory\"},{\"ServiceCode\":\"610153\",\"ServiceRegion\":\"TN\",\"ServiceSubtypeName\":\"射擊\",\"ServiceFamilyName\":\"絕對武力 online\",\"ServiceWebsiteURL\":\"https://cso.beanfun.com\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20120928124729716.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20120928124729716_s.jpg\",\"ServiceDownloadURL\":\"https://cso.beanfun.com/download.html\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"絕對武力 online\"},{\"ServiceCode\":\"300148\",\"ServiceRegion\":\"AF\",\"ServiceSubtypeName\":\"動作\",\"ServiceFamilyName\":\"艾爾之光\",\"ServiceWebsiteURL\":\"https://tw.beanfun.com/elsword\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/1704295474174.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20120928125322403_s.jpg\",\"ServiceDownloadURL\":\"https://tw.beanfun.com/ELSWORD/index.aspx?url=downloads/game.aspx\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"艾爾之光\"},{\"ServiceCode\":\"600309\",\"ServiceRegion\":\"A2\",\"ServiceSubtypeName\":\"角色扮演\",\"ServiceFamilyName\":\"新瑪奇mabinogi\",\"ServiceWebsiteURL\":\"https://mabinogi.beanfun.com/Main\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"https://images.beanfun.com/GameZone/20130820175530929_xl.jpg\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20130820175530929.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20130820175530929_s.jpg\",\"ServiceDownloadURL\":\"https://mabinogi.beanfun.com/Download?page=program\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"新瑪奇mabinogi\"},{\"ServiceCode\":\"610085\",\"ServiceRegion\":\"TC\",\"ServiceSubtypeName\":\"休閒\",\"ServiceFamilyName\":\"爆爆王\",\"ServiceWebsiteURL\":\"https://tw.beanfun.com/bnb\",\"ServiceForumPageURL\":null,\"ServiceRank\":0,\"ServiceXLargeImageName\":\"\",\"ServiceLargeImageName\":\"https://images.beanfun.com/GameZone/20130306130235034.jpg\",\"ServiceSmallImageName\":\"https://images.beanfun.com/GameZone/20130306130235034_s.jpg\",\"ServiceDownloadURL\":\"https://tw.beanfun.com/bnb/download.htm\",\"IsHotGame\":false,\"IsNewGame\":false,\"ServiceStartMode\":0,\"ServiceName\":\"爆爆王\"}]";
@@ -262,28 +263,42 @@ namespace BeanfunLogin
                     if (gameList.Count > gameIndex) this.comboBox2.SelectedIndex = gameIndex;
                 } catch {}
 
-                const string updateUrl = "https://raw.githubusercontent.com/kevin940726/BeanfunLogin/master/docs/index.md";
-                string response = wc.DownloadString(updateUrl);
-                Regex regex = new Regex("Version (\\d\\.\\d\\.\\d)");
-                if (!regex.IsMatch(response))
-                    return;
-                string versionStr = regex.Match(response).Groups[1].Value;
-                Version webVersion = new Version(versionStr);
-                if (versionStr != Properties.Settings.Default.IgnoreVersion && webVersion > currentVersion)
-                {
-                    Properties.Settings.Default.IgnoreVersion = versionStr;
-                    Properties.Settings.Default.Save();
-
-                    Regex versionlog = new Regex(".*此版本更新(.*)### 目錄.*", RegexOptions.Multiline | RegexOptions.Singleline);
-                    DialogResult result = MessageBox.Show("有新的版本(" + regex.Match(response).Groups[1].Value + ")可以下載，是否前往下載？\n(此對話窗只會顯示一次)\n\n此版本更新：" + versionlog.Match(response).Groups[1].Value, "檢查更新", MessageBoxButtons.YesNo);
-
-                    if (result == System.Windows.Forms.DialogResult.Yes)
-                    {
-                        System.Diagnostics.Process.Start("https://kevin940726.github.io/BeanfunLogin");
-                    }
-                }
             }
             catch { return; }
+        }
+
+        private async void CheckForUpdate(object sender, EventArgs e)
+        {
+            const string repo = "robin840211/BeanfunLogin";
+            try
+            {
+                string response;
+                using (var wc = new WebClient { Encoding = Encoding.UTF8 })
+                {
+                    wc.Headers[HttpRequestHeader.UserAgent] = "BeanfunLogin/" + currentVersion.ToString(3);
+                    response = await wc.DownloadStringTaskAsync("https://api.github.com/repos/" + repo + "/releases/latest");
+                }
+
+                string tag = (string)JObject.Parse(response)["tag_name"];
+                var match = Regex.Match(tag ?? "", @"^Release-(\d+\.\d+\.\d+(?:\.\d+)?)\z");
+                Version latest;
+                if (IsDisposed || !Version.TryParse(match.Groups[1].Value, out latest) || latest <= currentVersion)
+                    return;
+
+                string version = latest.ToString();
+                if (version == Properties.Settings.Default.IgnoreVersion)
+                    return;
+
+                Properties.Settings.Default.IgnoreVersion = version;
+                Properties.Settings.Default.Save();
+                if (MessageBox.Show(this, "有新版本 " + version + "，是否前往查看更新內容並下載？\n此版本只會提醒一次。",
+                    "檢查更新", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                    Process.Start("https://github.com/" + repo + "/releases/tag/" + tag);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Update check failed: " + ex.Message);
+            }
         }
 
         private void refreshAccountList()

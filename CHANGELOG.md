@@ -4,6 +4,16 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 
 ## Releases
 
+### 1.12.0
+
+- Restore OTP retrieval for games that use the legacy login flow while retaining support for newer launch tickets.
+- Detect expired sessions and prompt users to sign in again instead of reporting `OTPNoLaunchSN`.
+- Keep retrieved game passwords visible when copying fails, report clipboard errors, and stop automatic pasting after a failed copy.
+- Check this fork's GitHub Releases for updates and display three-part version numbers.
+- Require .NET Framework 4.7.2 or later. Keep the single-file Release executable by embedding Newtonsoft.Json instead of using ILMerge.
+- Remove usage analytics, obsolete security card libraries, and ClickOnce settings.
+- Build the optional WiX installer separately and use GitHub Actions for build checks and manual releases.
+
 ### 1.11.0.20
 
 - Decode current GGM launch tickets locally using the substitution table and DES payload format.

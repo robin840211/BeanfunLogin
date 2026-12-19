@@ -3,31 +3,22 @@ pull_requests:
   do_not_increment_build_number: true
 skip_non_tags: true
 platform: Any CPU
-assembly_info:
-  patch: true
-  file: '**\AssemblyInfo.*'
-  assembly_version: $(appveyor_repo_tag_name).{build}
-  assembly_file_version: $(appveyor_repo_tag_name).{build}
-  assembly_informational_version: $(appveyor_repo_tag_name).{build}
+configuration: Release
 before_build:
-- cmd: >-
-    git submodule init
-
-    git submodule update
-
-    nuget restore
+- cmd: nuget restore BeanfunLogin.sln
 build:
   project: BeanfunLogin.sln
   verbosity: minimal
-before_package:
+after_build:
+- cmd: msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
 - cmd: >-
-    move BeanfunLogin\bin\Debug\BeanfunLogin.exe BeanfunLogin.exe
+    copy BeanfunLogin\bin\Release\BeanfunLogin.exe BeanfunLogin.exe
 
     7z a BeanfunLogin-v%APPVEYOR_REPO_TAG_NAME%.zip BeanfunLogin.exe
 artifacts:
 - path: BeanfunLogin-*.zip
   name: BeanfunLogin
-- path: Wix\bin\Debug\BeanfunLogin.msi
+- path: Wix\bin\Release\BeanfunLogin.msi
   name: Installer
 deploy:
 - provider: GitHub

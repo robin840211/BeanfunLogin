@@ -19,7 +19,6 @@ using System.Diagnostics;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using System.Threading;
-using CSharpAnalytics;
 using System.Reflection;
 
 namespace BeanfunLogin
@@ -41,44 +40,19 @@ namespace BeanfunLogin
 
         public List<GameService> gameList = new List<GameService>();
 
-        private CSharpAnalytics.Activities.AutoTimedEventActivity timedActivity = null;
-
         private Version currentVersion = Assembly.GetExecutingAssembly().GetName().Version;
 
         private GamePathDB gamePaths = new GamePathDB();
 
         public main()
         {
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                try
-                {
-                    AutoMeasurement.Instance = new WinFormAutoMeasurement();
-                    AutoMeasurement.DebugWriter = d => Debug.WriteLine(d);
-                    AutoMeasurement.Start(new MeasurementConfiguration("UA-75983216-4", Assembly.GetExecutingAssembly().GetName().Name, currentVersion.ToString()));
-                }
-                catch
-                {
-                    this.timedActivity = null;
-                    Properties.Settings.Default.GAEnabled = false;
-                    Properties.Settings.Default.Save();
-                }
-            }
-
             this.FormClosing += new FormClosingEventHandler((sender, e) => {
                 if (this.bfClient != null) this.bfClient.Logout();
             });
 
-            timedActivity = new CSharpAnalytics.Activities.AutoTimedEventActivity("FormLoad", Properties.Settings.Default.loginMethod.ToString());
             InitializeComponent();
             init();
             CheckForUpdate();
-
-            if (Properties.Settings.Default.GAEnabled && this.timedActivity != null)
-            {
-                AutoMeasurement.Client.Track(this.timedActivity);
-                this.timedActivity = null;
-            }
         }
 
         public void ShowToolTip(IWin32Window ui, string title, string des, int iniDelay = 2000, bool repeat = false)
@@ -99,10 +73,6 @@ namespace BeanfunLogin
 
         public bool errexit(string msg, int method, string title = null)
         {
-            string originalMsg = msg;
-            if (Properties.Settings.Default.GAEnabled) 
-                AutoMeasurement.Client.TrackException(msg);
-
             switch (msg)
             {
                 case "LoginNoResponse":
@@ -360,11 +330,6 @@ namespace BeanfunLogin
             this.panel2.Enabled = false;
 
             this.loginButton.Text = "請稍後...";
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                timedActivity = new CSharpAnalytics.Activities.AutoTimedEventActivity("Login", Properties.Settings.Default.loginMethod.ToString());
-                AutoMeasurement.Client.TrackEvent("Login" + Properties.Settings.Default.loginMethod.ToString(), "Login");
-            }
             this.loginWorker.RunWorkerAsync();
         }    
 
@@ -386,11 +351,6 @@ namespace BeanfunLogin
             this.listView1.Enabled = false;
             this.getOtpButton.Enabled = false;
             this.comboBox2.Enabled = false;
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                timedActivity = new CSharpAnalytics.Activities.AutoTimedEventActivity("GetOTP", Properties.Settings.Default.loginMethod.ToString());
-                AutoMeasurement.Client.TrackEvent("GetOTP" + Properties.Settings.Default.loginMethod.ToString(), "GetOTP");
-            }
             this.getOtpWorker.RunWorkerAsync(listView1.SelectedItems[0].Index);
         }
 
@@ -425,11 +385,6 @@ namespace BeanfunLogin
                 gamePaths.Set(identName, file);
                 gamePaths.Save();
             }
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent("set game path", "set game path");
-            }
         }
 
         private void checkBox3_CheckedChanged(object sender, EventArgs e)
@@ -450,11 +405,6 @@ namespace BeanfunLogin
             }
 
             Properties.Settings.Default.Save();
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent(this.checkBox3.Checked ? "autoLoginOn" : "autoLoginOff", "loginCheckbox");
-            }
         }
 
         private void checkBox2_CheckedChanged(object sender, EventArgs e)
@@ -471,11 +421,6 @@ namespace BeanfunLogin
                 Properties.Settings.Default.rememberPwd = false;
                 this.rememberAccount.Enabled = true;
             }
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent(this.rememberAccPwd.Checked ? "rememberPwdOn" : "rememberPwdOff", "rememberPwdCheckbox");
-            }
         }
 
         private void checkBox4_CheckedChanged(object sender, EventArgs e)
@@ -491,11 +436,6 @@ namespace BeanfunLogin
                     Properties.Settings.Default.autoSelect = false;
             }
             Properties.Settings.Default.Save();
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent(this.checkBox4.Checked ? "autoSelectOn" : "autoSelectOff", "autoSelectCheckbox");
-            }
         }
 
         private void textBox3_OnClick(object sender, EventArgs e)
@@ -599,11 +539,6 @@ namespace BeanfunLogin
                     refreshAccountList();
                 }
             }
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent("remove", "accountMananger");
-            }
         }
 
         /// <summary>
@@ -637,11 +572,6 @@ namespace BeanfunLogin
             if (res == false)
                 errexit("帳號記錄新增失敗",0);
             refreshAccountList();
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent("add", "accountMananger");
-            }
         }
 
         /// <summary>
@@ -666,42 +596,22 @@ namespace BeanfunLogin
                 passwdInput.Text = passwd;
                 // Only Regular login is working, QRCode doesn't need to keep account or password.
                 loginMethodInput.SelectedIndex = (int)LoginMethod.Regular;
-
-                if (Properties.Settings.Default.GAEnabled)
-                {
-                    AutoMeasurement.Client.TrackEvent("fill", "accountMananger");
-                }
             }
         }
 
         private void autoPaste_CheckedChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.Save();
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent(this.autoPaste.Checked ? "autoPasteOn" : "autoPasteOff", "autoPasteCheckbox");
-            }
         }
 
         private void rememberAccount_CheckedChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.Save();
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent(this.rememberAccount.Checked ? "rememberAccountOn" : "rememberAccountOff", "rememberAccountCheckbox");
-            }
         }
 
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
             Properties.Settings.Default.Save();
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent(this.checkBox1.Checked ? "autoLaunchOn" : "autoLaunchOff", "autoLaunchCheckbox");
-            }
         }
 
         private void label1_Click(object sender, EventArgs e)
@@ -737,11 +647,6 @@ namespace BeanfunLogin
                 string file = openFileDialog.FileName;
                 gamePaths.Set(identName, file);
                 gamePaths.Save();
-            }
-
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                AutoMeasurement.Client.TrackEvent("set game path", "set game path");
             }
         }
 

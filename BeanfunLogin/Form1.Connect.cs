@@ -12,7 +12,6 @@ using System.Threading;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Drawing;
-using CSharpAnalytics;
 
 namespace BeanfunLogin
 {
@@ -47,11 +46,6 @@ namespace BeanfunLogin
         // Login completed.
         private void loginWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (Properties.Settings.Default.GAEnabled && this.timedActivity != null)
-            {
-                AutoMeasurement.Client.Track(this.timedActivity);
-                this.timedActivity = null;
-            }
             if (Properties.Settings.Default.keepLogged && !this.pingWorker.IsBusy)
                 this.pingWorker.RunWorkerAsync();
             Debug.WriteLine("loginWorker end");
@@ -91,11 +85,6 @@ namespace BeanfunLogin
                     this.textBox3.Text = "獲取密碼中...";
                     this.listView1.Enabled = false;
                     this.getOtpButton.Enabled = false;
-                    timedActivity = new CSharpAnalytics.Activities.AutoTimedEventActivity("GetOTP", Properties.Settings.Default.loginMethod.ToString());
-                    if (Properties.Settings.Default.GAEnabled)
-                    {
-                        AutoMeasurement.Client.TrackEvent("GetOTP" + Properties.Settings.Default.loginMethod.ToString(), "GetOTP");
-                    }
                     this.getOtpWorker.RunWorkerAsync(Properties.Settings.Default.autoSelectIndex);
                 }
                 if (Properties.Settings.Default.keepLogged && !this.pingWorker.IsBusy)
@@ -162,18 +151,6 @@ namespace BeanfunLogin
             if (!File.Exists(procPath))
                 return;
 
-            if (Properties.Settings.Default.GAEnabled)
-            {
-                try
-                {
-                    AutoMeasurement.Client.TrackEvent(Path.GetFileName(procPath), "processName");
-                }
-                catch
-                {
-                    Debug.WriteLine("invalid path:" + procPath);
-                }
-            }
-
             if (procPath.Contains("elsword.exe"))
             {
                 processStart(procPath, sacc + " " + otp + " TW");
@@ -228,12 +205,6 @@ namespace BeanfunLogin
         // getOTP completed.
         private void getOtpWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (Properties.Settings.Default.GAEnabled && this.timedActivity != null)
-            {
-                AutoMeasurement.Client.Track(this.timedActivity);
-                this.timedActivity = null;
-            }
-
             const int VK_TAB = 0x09;
             const byte VK_CONTROL = 0x11;
             const int VK_V = 0x56;

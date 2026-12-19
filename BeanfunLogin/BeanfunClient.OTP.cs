@@ -201,7 +201,6 @@ namespace BeanfunLogin
                     Debug.WriteLine("[OTP] Dynamic record field attached.");
                 }
 
-                ServicePointManager.Expect100Continue = false;
                 Headers.Set(HttpRequestHeader.Referer, startUrl);
                 string recordResponse = Encoding.UTF8.GetString(
                     UploadValues("https://tw.beanfun.com/beanfun_block/generic_handlers/record_service_start.ashx", payload));

@@ -39,10 +39,8 @@ namespace BeanfunLogin
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static void Run()
         {
-            // Default value of SecurityProtocol are SSL3.0 and TLS1.0
-            // Beanfun requires TLS1.2 after Sep 19 2019
-            // Set SecurityProtocol to SSL3.0 and TLS1.2
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            ServicePointManager.Expect100Continue = false;
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

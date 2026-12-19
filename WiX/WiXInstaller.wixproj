@@ -24,6 +24,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BeanfunLogin\BeanfunLogin.csproj">
+      <SetPlatform>Platform=AnyCPU</SetPlatform>
       <Name>BeanfunLogin</Name>
       <Project>{ae885e1d-d21f-4810-9f82-ef797dd7845a}</Project>
       <Private>True</Private>

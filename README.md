@@ -22,7 +22,7 @@ Login to Beanfun and MapleStory without browsers, using 3DES to encrypt the stor
 選用的 MSI 安裝包需先建置 Release，再從 Developer Command Prompt 於方案目錄使用 WiX Toolset 3.11 執行：
 
 ```bat
-msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
+msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:Platform=x86 /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
 ```
 
 ### Collaborators

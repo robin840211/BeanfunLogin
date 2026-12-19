@@ -10,7 +10,7 @@ build:
   project: BeanfunLogin.sln
   verbosity: minimal
 after_build:
-- cmd: msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
+- cmd: msbuild WiX\WiXInstaller.wixproj /p:Configuration=Release /p:Platform=x86 /p:DefineSolutionProperties=false /p:BuildProjectReferences=false
 - cmd: >-
     copy BeanfunLogin\bin\Release\BeanfunLogin.exe BeanfunLogin.exe
 

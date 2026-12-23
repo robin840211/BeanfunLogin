@@ -36,6 +36,8 @@ On startup the program checks this repository's Releases and notifies you once a
 
 After a disconnect, or to switch accounts, return to the game's login screen, retrieve a new password in the program, and paste it. You do not need to restart the game.
 
+While signed in, the program contacts Beanfun once a minute to keep the session from timing out.
+
 If the game does not start, select **設定遊戲路徑** and choose the game executable (for example `MapleStory.exe`).
 
 ## Options
@@ -45,7 +47,7 @@ If the game does not start, select **設定遊戲路徑** and choose the game ex
 | Remember account (記住帳號) | Fills in the Beanfun account on the next start |
 | Remember account and password (記住帳密) | Also stores and fills in the password |
 | Auto login (自動登入) | Signs in to the remembered account on startup |
-| Auto select next time (下次自動選擇) | After login, selects the list position chosen last time and retrieves its password; select again if the order of the account list changes |
+| Auto select next time (下次自動選擇) | After login, selects the game account used last time and retrieves its password; nothing is selected after switching games or when that account is not in the list |
 | Open the game automatically (自動開啟遊戲) | Starts the game executable after retrieving the password |
 | Auto input (自動輸入) | If the MapleStory window is already open when the password is retrieved, pastes the account and password and signs in (MapleStory only) |
 

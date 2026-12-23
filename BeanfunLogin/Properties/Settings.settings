@@ -20,6 +20,9 @@
     <Setting Name="autoSelectIndex" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">0</Value>
     </Setting>
+    <Setting Name="autoSelectAccount" Type="System.String" Scope="User">
+      <Value Profile="(Default)" />
+    </Setting>
     <Setting Name="entropy" Type="System.String" Scope="User">
       <Value Profile="(Default)" />
     </Setting>
@@ -28,9 +31,6 @@
     </Setting>
     <Setting Name="loginMethod" Type="System.Int32" Scope="User">
       <Value Profile="(Default)">0</Value>
-    </Setting>
-    <Setting Name="keepLogged" Type="System.Boolean" Scope="User">
-      <Value Profile="(Default)">True</Value>
     </Setting>
     <Setting Name="showTip" Type="System.Boolean" Scope="User">
       <Value Profile="(Default)">True</Value>

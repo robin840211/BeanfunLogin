@@ -51,8 +51,10 @@ namespace BeanfunLogin
             });
 
             InitializeComponent();
-            init();
+            // Load the game list first so that auto login, which init() starts,
+            // signs in to the remembered game instead of the default one.
             LoadGameList();
+            init();
             Shown += CheckForUpdate;
         }
 
@@ -351,14 +353,14 @@ namespace BeanfunLogin
         // The get OTP button.
         private void getOtpButton_Click(object sender, EventArgs e)
         {
+            if (listView1.SelectedItems.Count <= 0 || this.loginWorker.IsBusy) return;
             if (this.pingWorker.IsBusy)
             {
                 this.pingWorker.CancelAsync();
             }
-            if (listView1.SelectedItems.Count <= 0 || this.loginWorker.IsBusy) return;
             if (Properties.Settings.Default.autoSelect == true)
             {
-                Properties.Settings.Default.autoSelectIndex = listView1.SelectedItems[0].Index;
+                RememberAutoSelectAccount(listView1.SelectedItems[0].Index);
                 Properties.Settings.Default.Save();
             }
 
@@ -438,13 +440,39 @@ namespace BeanfunLogin
             }
         }
 
+        // Remember the game account for "下次自動選擇" by game and account ID.
+        // A list position alone points at another account after the game,
+        // the Beanfun account or the order of the list changes.
+        private void RememberAutoSelectAccount(int index)
+        {
+            Properties.Settings.Default.autoSelectIndex = index;
+            if (index < this.bfClient.accountList.Count)
+                Properties.Settings.Default.autoSelectAccount =
+                    service_code + "_" + service_region + ":" + this.bfClient.accountList[index].sacc;
+        }
+
+        // Returns the list position of the remembered game account, or -1
+        // when it is not in the current list.
+        private int FindAutoSelectIndex()
+        {
+            string saved = Properties.Settings.Default.autoSelectAccount;
+            if (string.IsNullOrEmpty(saved))
+                return Properties.Settings.Default.autoSelectIndex; // saved by 1.12.0 or earlier
+
+            string game = service_code + "_" + service_region + ":";
+            if (!saved.StartsWith(game, StringComparison.Ordinal))
+                return -1;
+            string account = saved.Substring(game.Length);
+            return this.bfClient.accountList.FindIndex(a => a.sacc == account);
+        }
+
         private void checkBox4_CheckedChanged(object sender, EventArgs e)
         {
             if (listView1.SelectedItems.Count > 0)
             {
                 if (this.checkBox4.Checked == true && this.listView1.SelectedItems[0].Index != -1 && this.listView1.SelectedItems[0].Index <= this.bfClient.accountList.Count())
                 {
-                    Properties.Settings.Default.autoSelectIndex = this.listView1.SelectedItems[0].Index;
+                    RememberAutoSelectAccount(this.listView1.SelectedItems[0].Index);
                     Properties.Settings.Default.autoSelect = true;
                 }
                 else
@@ -526,19 +554,6 @@ namespace BeanfunLogin
             {
                 this.passLabel.Text = "密碼";
             }
-        }
-
-        private void keepLogged_CheckedChanged(object sender, EventArgs e)
-        {
-            if (keepLogged.Checked)
-                if (!this.pingWorker.IsBusy)
-                    this.pingWorker.RunWorkerAsync();
-            else
-                    if (this.pingWorker.IsBusy)
-                    {
-                        this.pingWorker.CancelAsync();
-                    }
-            Properties.Settings.Default.Save();
         }
 
         private void delete_Click(object sender, EventArgs e)

@@ -4,6 +4,13 @@
 
 Formal releases are listed newest first. Historical CI and testing tags are separated because their tag numbers do not form a single product-version sequence.
 
+## Unreleased
+
+- Remember the game and the game account for "auto select next time" instead of the list position, so another account is no longer selected after switching games, signing in with a different Beanfun account, or a change in the list order.
+- Remove the hidden "keep logged in" option; the program always contacts Beanfun once a minute while signed in, which matches the previous default.
+- Fix the keep-alive requests stopping after a failed request or a failed password retrieval.
+- Fix auto login always loading the MapleStory account list instead of the list for the game selected last time.
+
 ## Releases
 
 ### 1.12.0

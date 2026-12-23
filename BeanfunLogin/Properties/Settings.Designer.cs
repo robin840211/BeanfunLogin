@@ -98,6 +98,18 @@ namespace BeanfunLogin.Properties {
         [global::System.Configuration.UserScopedSettingAttribute()]
         [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
         [global::System.Configuration.DefaultSettingValueAttribute("")]
+        public string autoSelectAccount {
+            get {
+                return ((string)(this["autoSelectAccount"]));
+            }
+            set {
+                this["autoSelectAccount"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("")]
         public string entropy {
             get {
                 return ((string)(this["entropy"]));
@@ -128,18 +140,6 @@ namespace BeanfunLogin.Properties {
             }
             set {
                 this["loginMethod"] = value;
-            }
-        }
-        
-        [global::System.Configuration.UserScopedSettingAttribute()]
-        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
-        [global::System.Configuration.DefaultSettingValueAttribute("True")]
-        public bool keepLogged {
-            get {
-                return ((bool)(this["keepLogged"]));
-            }
-            set {
-                this["keepLogged"] = value;
             }
         }
         

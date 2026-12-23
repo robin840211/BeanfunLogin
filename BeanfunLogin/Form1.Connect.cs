@@ -46,7 +46,7 @@ namespace BeanfunLogin
         // Login completed.
         private void loginWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (Properties.Settings.Default.keepLogged && !this.pingWorker.IsBusy)
+            if (!this.pingWorker.IsBusy)
                 this.pingWorker.RunWorkerAsync();
             Debug.WriteLine("loginWorker end");
             this.panel2.Enabled = true;
@@ -73,10 +73,12 @@ namespace BeanfunLogin
                 this.panel2.SendToBack();
                 this.panel1.BringToFront();
                 this.AcceptButton = this.getOtpButton;
-                if (Properties.Settings.Default.autoSelectIndex < this.listView1.Items.Count)
-                    this.listView1.Items[Properties.Settings.Default.autoSelectIndex].Selected = true;
+                // Leave the list unselected when the remembered account is not in it.
+                int autoSelectIndex = FindAutoSelectIndex();
+                if (autoSelectIndex >= 0 && autoSelectIndex < this.listView1.Items.Count)
+                    this.listView1.Items[autoSelectIndex].Selected = true;
                 this.listView1.Select();
-                if (Properties.Settings.Default.autoSelect == true && Properties.Settings.Default.autoSelectIndex < this.bfClient.accountList.Count())
+                if (Properties.Settings.Default.autoSelect == true && autoSelectIndex >= 0 && autoSelectIndex < this.bfClient.accountList.Count())
                 {
                     if (this.pingWorker.IsBusy)
                     {
@@ -85,9 +87,12 @@ namespace BeanfunLogin
                     this.textBox3.Text = "獲取密碼中...";
                     this.listView1.Enabled = false;
                     this.getOtpButton.Enabled = false;
-                    this.getOtpWorker.RunWorkerAsync(Properties.Settings.Default.autoSelectIndex);
+                    this.comboBox2.Enabled = false;
+                    RememberAutoSelectAccount(autoSelectIndex);
+                    Properties.Settings.Default.Save();
+                    this.getOtpWorker.RunWorkerAsync(autoSelectIndex);
                 }
-                if (Properties.Settings.Default.keepLogged && !this.pingWorker.IsBusy)
+                if (!this.pingWorker.IsBusy)
                     this.pingWorker.RunWorkerAsync();
                 ShowToolTip(listView1, "步驟1", "選擇欲開啟的遊戲帳號，雙擊以複製帳號。");
                 ShowToolTip(getOtpButton, "步驟2", "按下以在右側產生並自動複製密碼，至遊戲中貼上帳密登入。");
@@ -220,6 +225,9 @@ namespace BeanfunLogin
             if (e.Error != null)
             {
                 this.textBox3.Text = "獲取失敗";
+                // A login that is starting waits for the ping worker to stop.
+                if (this.bfClient != null && !this.loginWorker.IsBusy && !this.pingWorker.IsBusy)
+                    this.pingWorker.RunWorkerAsync();
                 errexit(e.Error.Message, 2);
                 return;
             }
@@ -283,7 +291,7 @@ namespace BeanfunLogin
 
             }
 
-            if (Properties.Settings.Default.keepLogged && !this.pingWorker.IsBusy)
+            if (!this.pingWorker.IsBusy)
                 this.pingWorker.RunWorkerAsync();
         }
 
@@ -328,7 +336,7 @@ namespace BeanfunLogin
             Debug.WriteLine("pingWorker start");
             const int WaitSecs = 60; // 1min
 
-            while (Properties.Settings.Default.keepLogged)
+            while (true)
             {
                 if (this.pingWorker.CancellationPending)
                 {
@@ -343,8 +351,16 @@ namespace BeanfunLogin
                     continue;
                 }
 
-                if (this.bfClient != null)
-                    this.bfClient.Ping();
+                try
+                {
+                    if (this.bfClient != null)
+                        this.bfClient.Ping();
+                }
+                catch (Exception ex)
+                {
+                    // Keep pinging after a failed request.
+                    Debug.WriteLine("ping failed: " + ex.Message);
+                }
 
                 for (int i = 0; i < WaitSecs; ++i)
                 {

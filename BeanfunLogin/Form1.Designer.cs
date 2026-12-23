@@ -36,7 +36,6 @@
             this.comboBox2 = new System.Windows.Forms.ComboBox();
             this.autoPaste = new System.Windows.Forms.CheckBox();
             this.checkBox1 = new System.Windows.Forms.CheckBox();
-            this.keepLogged = new System.Windows.Forms.CheckBox();
             this.getOtpButton = new System.Windows.Forms.Button();
             this.checkBox4 = new System.Windows.Forms.CheckBox();
             this.textBox3 = new System.Windows.Forms.TextBox();
@@ -81,7 +80,6 @@
             this.panel1.Controls.Add(this.comboBox2);
             this.panel1.Controls.Add(this.autoPaste);
             this.panel1.Controls.Add(this.checkBox1);
-            this.panel1.Controls.Add(this.keepLogged);
             this.panel1.Controls.Add(this.getOtpButton);
             this.panel1.Controls.Add(this.checkBox4);
             this.panel1.Controls.Add(this.textBox3);
@@ -152,22 +150,6 @@
             this.checkBox1.Text = "自動開啟遊戲";
             this.checkBox1.UseVisualStyleBackColor = true;
             this.checkBox1.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
-            // 
-            // keepLogged
-            // 
-            this.keepLogged.AutoSize = true;
-            this.keepLogged.Checked = global::BeanfunLogin.Properties.Settings.Default.keepLogged;
-            this.keepLogged.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.keepLogged.DataBindings.Add(new System.Windows.Forms.Binding("Checked", global::BeanfunLogin.Properties.Settings.Default, "keepLogged", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
-            this.keepLogged.Enabled = false;
-            this.keepLogged.Location = new System.Drawing.Point(330, 75);
-            this.keepLogged.Name = "keepLogged";
-            this.keepLogged.Size = new System.Drawing.Size(91, 23);
-            this.keepLogged.TabIndex = 8;
-            this.keepLogged.Text = "保持登入";
-            this.keepLogged.UseVisualStyleBackColor = true;
-            this.keepLogged.Visible = false;
-            this.keepLogged.CheckedChanged += new System.EventHandler(this.keepLogged_CheckedChanged);
             // 
             // getOtpButton
             // 
@@ -562,7 +544,6 @@
         private System.Windows.Forms.Label label1;
         private System.ComponentModel.BackgroundWorker loginWorker;
         private System.ComponentModel.BackgroundWorker pingWorker;
-        private System.Windows.Forms.CheckBox keepLogged;
         private System.Windows.Forms.ToolTip Tip;
         private System.Windows.Forms.ToolTip Notification;
         private System.Windows.Forms.Button export;

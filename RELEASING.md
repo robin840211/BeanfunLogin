@@ -53,12 +53,12 @@ git push origin master
 | 新功能或較大調整 | `1.13.0` |
 | 重大架構改版 | `2.0.0` |
 
-需要補充更新紀錄時，一併編輯 [CHANGELOG.md](CHANGELOG.md)。若只改版號，略過下方暫存 CHANGELOG 的指令。
+需要補充更新紀錄時，一併編輯中文版 [CHANGELOG.md](CHANGELOG.md) 與英文版 [CHANGELOG.en.md](CHANGELOG.en.md)，兩份的條目保持一致。若只改版號，略過下方暫存 CHANGELOG 的指令。
 
 ```powershell
 git status -sb
 git add -- BeanfunLogin/Properties/AssemblyInfo.cs
-git add -- CHANGELOG.md
+git add -- CHANGELOG.md CHANGELOG.en.md
 git diff --staged
 git commit -m "Bump version to 1.12.1"
 git push origin master

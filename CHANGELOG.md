@@ -1,291 +1,291 @@
-# Changelog
+# 版本紀錄
 
-Formal releases are listed newest first. Historical CI and testing tags are separated because their tag numbers do not form a single product-version sequence.
+繁體中文 | [English](CHANGELOG.en.md)
 
-## Releases
+正式發布版本由新到舊排列。早期的 CI 與測試 Tag 另外列出，因為它們的編號和產品版本不是同一個序列。
+
+## 正式版本
 
 ### 1.12.0
 
-- Fix OTP retrieval for games that still use the older login flow; games using the newer launch tickets keep working.
-- Ask the user to sign in again when the session has expired, instead of showing `OTPNoLaunchSN`.
-- Keep the retrieved password on screen when copying to the clipboard fails, show the clipboard error, and skip auto input after a failed copy.
-- Point the update check to this repository's releases.
-- Switch to three-part version numbers (`1.12.0` instead of `1.11.0.20`).
-- Require .NET Framework 4.7.2 or later.
-- Remove usage analytics, the unused security card libraries, and the ClickOnce settings.
-- Embed Newtonsoft.Json in the Release executable instead of merging it with ILMerge; the Release build is still a single file.
-- Build the WiX installer as a separate step.
-- Build with GitHub Actions on every branch push and publish releases by running the workflow manually.
+- 修正仍使用舊版登入流程的遊戲無法取得 OTP 的問題；使用新版啟動票證的遊戲維持正常。
+- 登入工作階段過期時，提示重新登入，不再顯示 `OTPNoLaunchSN`。
+- 複製到剪貼簿失敗時，在畫面上保留已取得的密碼、顯示錯誤訊息，並略過自動輸入。
+- 更新檢查改為指向本 repo 的 Releases。
+- 版本號改為三段式（`1.12.0`，不再是 `1.11.0.20` 這種四段式）。
+- 需要 .NET Framework 4.7.2 以上。
+- 移除使用統計、已不使用的安全卡程式庫，以及 ClickOnce 設定。
+- Release 執行檔改為內嵌 Newtonsoft.Json，不再用 ILMerge 合併；仍然是單一檔案。
+- WiX 安裝包改為獨立的建置步驟。
+- 改用 GitHub Actions：推送任何分支時都會自動建置，手動執行工作流程才發布。
 
 ### 1.11.0.20
 
-- Retrieve game OTPs through `get_webstart_otp_v2`, the flow the GGM launcher uses, so GGM does not need to be installed.
-- Decode GGM launch tickets inside the program.
-- Send the service-start fields that the launch page provides, including the optional dynamic field.
+- 改用 GGM 啟動器所用的 `get_webstart_otp_v2` 流程取得遊戲 OTP，不必安裝 GGM。
+- 由程式自行解碼 GGM 啟動票證。
+- 送出啟動頁面提供的服務啟動欄位，包含選用的動態欄位。
 
 ### 1.11.0.19
 
-- Fix status polling in the newer QR login flow: read the anti-forgery token from `Login/Index` and send it with the `CheckLoginStatus` requests.
-- Write the token capture result to the debug output.
+- 修正新版 QR 登入流程的狀態輪詢：從 `Login/Index` 取得防偽權杖，並隨 `CheckLoginStatus` 請求送出。
+- 將權杖的取得結果寫入偵錯輸出。
 
 ### 1.11.0.18
 
-- Update QR login to Beanfun's current flow: load the QR image through `InitLogin` and finish the login through `SendLogin`.
-- Keep the older QR flow selectable.
-- Change the remaining HTTP URLs in the built-in game list to HTTPS.
-- Fix a `TypeLoadException` at startup caused by ILMerge processing debug symbols; Debug builds are no longer merged.
-- Update `.gitignore` for generated and local files.
+- QR 登入改用 Beanfun 目前的流程：透過 `InitLogin` 載入 QR 圖片，再以 `SendLogin` 完成登入。
+- 保留舊版 QR 流程供選擇。
+- 內建遊戲清單中殘留的 HTTP 網址改為 HTTPS。
+- 修正 ILMerge 處理偵錯符號造成啟動時 `TypeLoadException` 的問題；Debug 建置不再合併。
+- 更新 `.gitignore`，忽略產生的檔案與本機檔案。
 
 ### 1.11.0.17
 
-- Use HTTPS for the game OTP endpoint.
-- Use HTTPS when retrieving the Beanfun game list.
+- 遊戲 OTP 端點改用 HTTPS。
+- 取得 Beanfun 遊戲清單時改用 HTTPS。
 
 ### 1.11.0.14
 
-- Parse the updated game list as a JSON array and refresh the fallback game data.
-- Correct the case-sensitive `ServiceCode` key used by debug output.
+- 遊戲清單改以 JSON 陣列解析，並更新備用遊戲資料。
+- 修正偵錯輸出使用的 `ServiceCode` 鍵名大小寫。
 
 ### 1.11.0.12
 
-- Update the MapleStory auto-login server address from the retired Gamania host to the Beanfun host.
+- 新楓之谷自動登入的伺服器位址，由已停用的 Gamania 主機改為 Beanfun 主機。
 
 ### 1.11.0.9
 
-- Remove the retired PlaySafe and KeyPasco login methods.
-- Retrieve game accounts through the game server account-list endpoint to support Counter-Strike Online.
+- 移除已停止服務的 PlaySafe 與 KeyPasco 登入方式。
+- 改由遊戲伺服器的帳號清單端點取得遊戲帳號，以支援絕對武力 Online。
 
 ### 1.11.0.6
 
-- Update session ping requests from HTTP to HTTPS.
-- Remove the retired BotDetect CAPTCHA fields from account-password login.
+- 維持工作階段的 ping 請求由 HTTP 改為 HTTPS。
+- 移除帳號密碼登入中已停用的 BotDetect 驗證碼欄位。
 
 ### 1.11.0.1
 
-- Parse QR login encryption data from JSON instead of a fragile regular expression.
-- Extend ignore rules for generated build and user files.
+- QR 登入的加密資料改以 JSON 解析，不再使用容易失效的正規表示式。
+- 擴充忽略規則，涵蓋建置產物與使用者檔案。
 
 ### 1.10.0.6
 
-- Allow users to choose between the legacy and newer QR code formats.
-- Store the selected game by service code and region instead of menu position.
-- Require TLS 1.2 from application startup to prevent `LoginNoViewstate` failures.
-- Standardize updated source comments in English.
+- 可選擇使用舊版或新版 QR Code 格式。
+- 記住的遊戲改以服務代碼與區域儲存，不再依選單位置。
+- 程式啟動時即要求 TLS 1.2，避免 `LoginNoViewstate` 錯誤。
+- 更新過的原始碼註解統一為英文。
 
 ### 1.10.0.2
 
-- Parse QR login status as JSON instead of relying on response-text matching.
-- Support the revised multifunction QR code format and status endpoint.
-- Clear Beanfun login sessions and tokens when logging out or closing the application.
+- QR 登入狀態改以 JSON 解析，不再比對回應文字。
+- 支援改版後的多功能 QR Code 格式與狀態端點。
+- 登出或關閉程式時，清除 Beanfun 的登入工作階段與權杖。
 
 ### 1.9.8.10
 
-- Prevent invalid saved game indexes from breaking game selection.
-- Provide fallback game data when the remote game list cannot be parsed.
+- 避免儲存的遊戲索引無效時導致遊戲選擇出錯。
+- 無法解析遠端遊戲清單時，改用備用遊戲資料。
 
 ### 1.9.8.7
 
-- Publish the generated MSI installer as an automated release artifact.
-- Built from the same commit as the `1.9.12` tag below.
+- 將產生的 MSI 安裝包納入自動發布的檔案。
+- 與下方 `1.9.12` Tag 為同一個 commit。
 
-## Historical CI And Testing Tags
+## 早期的 CI 與測試 Tag
 
 ### 1.9.12
 
-- Add the MSI installer to AppVeyor build artifacts.
-- Points to the same commit and file tree as release `1.9.8.7`.
+- 將 MSI 安裝包加入 AppVeyor 的建置產物。
+- 與正式版本 `1.9.8.7` 指向同一個 commit 與檔案內容。
 
 ### 1.9.11
 
-- Add a WiX installer with .NET Framework and Windows version checks, Start Menu integration, and a desktop shortcut.
+- 新增 WiX 安裝包，包含 .NET Framework 與 Windows 版本檢查、開始功能表項目與桌面捷徑。
 
 ### 1.9.9
 
-- Contains no file changes from the lightweight `1.9.8` tag; both commits have the same parent, message, and file tree.
-- Continues the main history through a separately created commit object.
+- 與輕量 Tag `1.9.8` 相比沒有檔案變更；兩個 commit 的父 commit、訊息與檔案內容都相同。
+- 主線歷史由這個另外建立的 commit 物件延續。
 
 ### 1.9.8
 
-- Fix QR code value retrieval for the updated Beanfun QR data endpoint.
-- Improve the login UI and expose game-path and back-to-login actions directly.
-- Add ILMerge packaging and AppVeyor CI/CD configuration.
-- Improve update checks by comparing structured version values.
-- Includes a separate annotated `v1.9.8` testing tag on a parallel branch without the final AppVeyor and version-comparison changes.
+- 修正 Beanfun 更新 QR 資料端點後，無法取得 QR Code 內容的問題。
+- 改善登入畫面，並把設定遊戲路徑、返回登入等操作直接放在畫面上。
+- 加入 ILMerge 打包與 AppVeyor CI/CD 設定。
+- 更新檢查改為比較結構化的版本號。
+- 另有一個測試用的附註 Tag `v1.9.8` 位於平行分支，不含最後的 AppVeyor 與版本比較變更。
 
-## Older Versions
+## 更早的版本
 
 ### 1.9.7
 
-- Support KartRider/elsword
+- 支援跑跑卡丁車、艾爾之光。
 
 ### 1.9.5
 
-- UI/UX optimization
-- minor bug fixes
-- recover password
+- 介面與操作體驗最佳化。
+- 修正小問題。
+- 新增帳密回復功能。
 
 ### 1.9.4
 
-- Fix delay
+- 修正延遲問題。
 
 ### 1.9.3
 
-- Support QRCode login
+- 支援 QR Code 登入。
 
 ### 1.9.2
 
-- Fix issue
+- 修正問題。
 
 ### 1.9.1
 
-- Add QR Code login
-- Add GA
-- Remove unsupported login method
-- Fix some bugs and error handling issues.
+- 新增 QR Code 登入。
+- 新增 Google Analytics。
+- 移除已不支援的登入方式。
+- 修正部分錯誤與錯誤處理問題。
 
 ### 1.8.1
 
-- fix bugs:
-  - auto select out of bound exception
-  - check game path before open game
-
-- features
-  - user can choose not to open game autoly
-  - keep logged in
+- 修正：
+  - 自動選擇時索引超出範圍的例外。
+  - 開啟遊戲前先檢查遊戲路徑。
+- 功能：
+  - 可選擇不自動開啟遊戲。
+  - 保持登入。
 
 ### 1.7.0
 
-- multiple account and password save/load
+- 多組帳號密碼的儲存與讀取。
 
 ### 1.6.5
 
-- Dynamic load game list.
-- Add User-Agent at any request.
+- 動態載入遊戲清單。
+- 所有請求都加上 User-Agent。
 
 ### 1.6.3
 
-- Vakten update.
+- 因應 Vakten 更新。
 
 ### 1.6.2
 
-- Support GAMAOTP (Thanks to 小艾).
-- Auto select after login.
+- 支援 GAMAOTP（感謝小艾）。
+- 登入後自動選擇帳號。
 
 ### 1.6.1
 
-- Support other games of Beanfun.
+- 支援 Beanfun 的其他遊戲。
 
 ### 1.6.0
 
-- Support PlaySafe PKI API.
-- Now can auto-login (responsed to the latest update of MapleStory).
+- 支援 PlaySafe PKI API。
+- 可自動登入（因應新楓之谷最新改版）。
 
 ### 1.5.6
 
-- Testing PlaySafe PKI API.
-- Added version log to the checking dialog.
+- 測試 PlaySafe PKI API。
+- 更新檢查視窗加入版本紀錄。
 
 ### 1.5.5
 
-- Fixed cannot get OTP bug.
-- Disable keeplogged temporary.
+- 修正無法取得 OTP 的問題。
+- 暫時停用保持登入。
 
 ### 1.5.4
 
-- Added exception messages(Help me debug).
-- Added some if-else statement in backgroundworker.
-- Temporary disable the keeplogged feature.
+- 新增例外訊息（協助除錯）。
+- 背景工作加入一些條件判斷。
+- 暫時停用保持登入功能。
 
 ### 1.5.3
 
-- Fixed OTPUnknown bug.
-- Fixed OTP and GAMAOTP login bug.
-- Now can scroll the account list.
-- Disable the get OTP button when getting.
-- Added some error messages.
-- Still working on keeplogged bug.
+- 修正 OTPUnknown 錯誤。
+- 修正 OTP 與 GAMAOTP 登入錯誤。
+- 帳號清單可以捲動。
+- 取得 OTP 期間停用取得 OTP 的按鈕。
+- 新增部分錯誤訊息。
+- 保持登入的問題仍在處理中。
 
 ### 1.5.2
 
-- Fixed version check bug.
+- 修正版本檢查錯誤。
 
 ### 1.5.1
 
-- Add version checking.
+- 新增版本檢查。
 
 ### 1.5
 
-- Rewrite the code.
+- 重寫程式。
 
 ### 1.4.4
 
-- Fixed ping bug (unstable).
-- Added tooltips.
+- 修正 ping 錯誤（尚不穩定）。
+- 新增工具提示。
 
 ### 1.4.3
 
-- Changed ping url and fixed keeplogged bug.
-- Fixed .NET textbox full mode bug.
-- Fixed session key bug.
+- 更換 ping 網址並修正保持登入錯誤。
+- 修正 .NET 文字方塊在全形模式下的問題。
+- 修正 session key 錯誤。
 
 ### 1.4.2
 
-- Remove auto generate OTP with double click event on listview.
-- Fixed long delay session key bug.
+- 移除在清單上按兩下自動產生 OTP 的功能。
+- 修正 session key 長時間延遲的問題。
 
 ### 1.4.1
 
-- Fixed re-login bug.
+- 修正重新登入的錯誤。
 
 ### 1.4
 
-- Now can login with PlaySafe (2nd generation only).
+- 可使用 PlaySafe 登入（僅限第二代）。
 
 ### 1.3.4
 
-- Fix the latest change of beanfun webtoken (f**k you!).
+- 因應 Beanfun webtoken 的最新變更。
 
 ### 1.3.3
 
-- Bug fixed for re-login.
-- Add feature to keep logged in.
+- 修正重新登入的錯誤。
+- 新增保持登入功能。
 
 ### 1.3.2
 
-- Now can login with OTP (untested).
-- Now can login with OTP type:E(聰明鎖) (untested).
-- Fix login UI responsed to login method.
+- 可使用 OTP 登入（未測試）。
+- 可使用 OTP type E（聰明鎖）登入（未測試）。
+- 登入畫面依登入方式調整。
 
 ### 1.3.1
 
-- Now can login with GAMAOTP (untested).
+- 可使用 GAMAOTP 登入（未測試）。
 
 ### 1.3
 
-- Now can login with keypasco(金鑰一哥).
-- Add login backgroundworker.
-- Bug fixed.
+- 可使用 KeyPasco（金鑰一哥）登入。
+- 新增登入用的背景工作。
+- 修正錯誤。
 
 ### 1.2.1
 
-- Bug fixed.
+- 修正錯誤。
 
 ### 1.2
 
-- Adjust UI and UX.
-- Seperate code.
-- Fix bugs.
-- Now can automatically run the game.
-- Add background worker thread.
+- 調整介面與操作體驗。
+- 拆分程式碼。
+- 修正錯誤。
+- 可自動執行遊戲。
+- 新增背景工作執行緒。
 
 ### 1.1
 
-- Adjust UI and UX.
-- Replace icon with a big fat pig head (oh yeah).
-- Fix bugs.
-- Adjust code arrangement and add comments.
+- 調整介面與操作體驗。
+- 圖示換成一顆大肥豬頭。
+- 修正錯誤。
+- 調整程式碼編排並加上註解。
 
 ### 1.0
 
-- First deployment.
-
+- 首次發布。

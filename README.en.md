@@ -4,7 +4,7 @@
 
 A Windows launcher that signs in to Beanfun, retrieves the one-time password (OTP) for a game account, and starts the game without a browser. It was first written for MapleStory (Taiwan) and also works with other games in the Beanfun game list.
 
-[Download the latest release](https://github.com/robin840211/BeanfunLogin/releases/latest) · [Changelog](CHANGELOG.md)
+[Download the latest release](https://github.com/robin840211/BeanfunLogin/releases/latest) · [Changelog](CHANGELOG.en.md)
 
 The user interface is in Traditional Chinese. Option names below are followed by their on-screen labels.
 

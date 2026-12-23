@@ -1,5 +1,5 @@
 1. 作業系統版本： 
-2. 是否安裝.net framework 4.5以上： (yes/no)
+2. 是否安裝 .NET Framework 4.7.2 以上： (yes/no)
 3. Beanfun網站是否能正常登入和啟動遊戲： (yes/no)
 4. 使用舊版是否能正常運作： (yes, 請提供版號/no)
 5. 是否刪除程式，重新下載最新版還是出現問題： (yes/no)

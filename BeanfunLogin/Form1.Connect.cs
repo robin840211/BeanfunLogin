@@ -335,6 +335,8 @@ namespace BeanfunLogin
             Thread.CurrentThread.Name = "ping Worker";
             Debug.WriteLine("pingWorker start");
             const int WaitSecs = 60; // 1min
+            const int MaxPingFailures = 5; // consecutive failed requests, 4 minutes or more
+            int failures = 0;
 
             while (true)
             {
@@ -355,11 +357,17 @@ namespace BeanfunLogin
                 {
                     if (this.bfClient != null)
                         this.bfClient.Ping();
+                    failures = 0;
                 }
                 catch (Exception ex)
                 {
-                    // Keep pinging after a failed request.
+                    // Retry quietly; give up after repeated failed requests.
                     Debug.WriteLine("ping failed: " + ex.Message);
+                    if (++failures >= MaxPingFailures)
+                    {
+                        Debug.WriteLine("ping stopped after repeated failed requests");
+                        break;
+                    }
                 }
 
                 for (int i = 0; i < WaitSecs; ++i)

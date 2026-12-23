@@ -9,7 +9,7 @@
 
 **只有決定正式發布時，才在 `master` 按下 Run workflow。** 日常修正可以累積多筆提交，再統一調整版本號。
 
-## 第一次推送
+## 推送前檢查
 
 在方案目錄開啟 PowerShell，確認 `origin` 指向 [robin840211/BeanfunLogin](https://github.com/robin840211/BeanfunLogin)，並檢查即將推送的提交：
 
@@ -20,7 +20,7 @@ git fetch origin
 git log --oneline origin/master..master
 ```
 
-確認清單後執行 `git push origin master`。首次將 [工作流程](.github/workflows/build.yml) 推送到預設分支後，即可在 [Actions](https://github.com/robin840211/BeanfunLogin/actions) 查看 **Build and release**。
+建置與發布結果可在 [Actions](https://github.com/robin840211/BeanfunLogin/actions) 的 **Build and release** 查看。
 
 ## 日常修正
 
@@ -93,4 +93,4 @@ git tag --list 'Release-*' --sort=-version:refname
 | 顯示 Tag 已存在 | 先查看對應的 Release。若要發布另一版，更新版號、提交並推送後再執行。 |
 | 建置或上傳失敗 | 在 Actions 開啟失敗的步驟查看訊息。若已進入發布階段，重試前先核對 Tag、Release 草稿與附件。 |
 
-發布由 GitHub Actions 執行。[AppVeyor 設定範本](appveyor.yml.example) 留作備用。
+建置與發布以 GitHub Actions 為主。[AppVeyor 設定範本](appveyor.yml.example) 僅留作備考，目前未啟用。

@@ -1,4 +1,4 @@
-﻿# Changelog
+# Changelog
 
 Formal releases are listed newest first. Historical CI and testing tags are separated because their tag numbers do not form a single product-version sequence.
 
@@ -6,34 +6,35 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 
 ### 1.12.0
 
-- Restore OTP retrieval for games that use the legacy login flow while retaining support for newer launch tickets.
-- Detect expired sessions and prompt users to sign in again instead of reporting `OTPNoLaunchSN`.
-- Keep retrieved game passwords visible when copying fails, report clipboard errors, and stop automatic pasting after a failed copy.
-- Check this fork's GitHub Releases for updates and display three-part version numbers.
-- Require .NET Framework 4.7.2 or later. Keep the single-file Release executable by embedding Newtonsoft.Json instead of using ILMerge.
-- Remove usage analytics, obsolete security card libraries, and ClickOnce settings.
-- Build the optional WiX installer separately and use GitHub Actions for build checks and manual releases.
+- Fix OTP retrieval for games that still use the older login flow; games using the newer launch tickets keep working.
+- Ask the user to sign in again when the session has expired, instead of showing `OTPNoLaunchSN`.
+- Keep the retrieved password on screen when copying to the clipboard fails, show the clipboard error, and skip auto input after a failed copy.
+- Point the update check to this repository's releases.
+- Switch to three-part version numbers (`1.12.0` instead of `1.11.0.20`).
+- Require .NET Framework 4.7.2 or later.
+- Remove usage analytics, the unused security card libraries, and the ClickOnce settings.
+- Embed Newtonsoft.Json in the Release executable instead of merging it with ILMerge; the Release build is still a single file.
+- Build the WiX installer as a separate step.
+- Build with GitHub Actions on every branch push and publish releases by running the workflow manually.
 
 ### 1.11.0.20
 
-- Decode current GGM launch tickets locally using the substitution table and DES payload format.
-- Capture service-start fields, including the optional dynamic field from the launch page.
-- Request and decrypt game OTPs through `get_webstart_otp_v2` without requiring GGM.
+- Retrieve game OTPs through `get_webstart_otp_v2`, the flow the GGM launcher uses, so GGM does not need to be installed.
+- Decode GGM launch tickets inside the program.
+- Send the service-start fields that the launch page provides, including the optional dynamic field.
 
 ### 1.11.0.19
 
-- Capture the anti-forgery token from `Login/Index`.
-- Poll `CheckLoginStatus` with an empty POST request and the required token header.
-- Output each QR login polling response to the Visual Studio debug output.
+- Fix status polling in the newer QR login flow: read the anti-forgery token from `Login/Index` and send it with the `CheckLoginStatus` requests.
+- Write the token capture result to the debug output.
 
 ### 1.11.0.18
 
-- Generate and activate the current pSKey exchange token for QR login.
-- Load QR images through `InitLogin` and complete login through `SendLogin`.
-- Preserve the selectable legacy QR flow and update fallback URLs to HTTPS.
-- Prevent legacy ILMerge debug-symbol processing from producing zero-RVA methods and startup `TypeLoadException` failures.
-- Keep Debug builds unmerged and disable ILMerge debug-information processing for Release builds.
-- Update ignored generated and local files.
+- Update QR login to Beanfun's current flow: load the QR image through `InitLogin` and finish the login through `SendLogin`.
+- Keep the older QR flow selectable.
+- Change the remaining HTTP URLs in the built-in game list to HTTPS.
+- Fix a `TypeLoadException` at startup caused by ILMerge processing debug symbols; Debug builds are no longer merged.
+- Update `.gitignore` for generated and local files.
 
 ### 1.11.0.17
 
@@ -85,7 +86,7 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 ### 1.9.8.7
 
 - Publish the generated MSI installer as an automated release artifact.
-- Points to the same source commit as the historical `1.9.12` build tag.
+- Built from the same commit as the `1.9.12` tag below.
 
 ## Historical CI And Testing Tags
 
@@ -111,77 +112,92 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Improve update checks by comparing structured version values.
 - Includes a separate annotated `v1.9.8` testing tag on a parallel branch without the final AppVeyor and version-comparison changes.
 
----
+## Older Versions
 
-### Old Version Log
+### 1.9.7
 
-Version 1.9.7
 - Support KartRider/elsword
 
-Version 1.9.5
+### 1.9.5
+
 - UI/UX optimization
 - minor bug fixes
 - recover password
 
-Version 1.9.4
+### 1.9.4
+
 - Fix delay
 
-Version 1.9.3
+### 1.9.3
+
 - Support QRCode login
 
-Version 1.9.2
+### 1.9.2
+
 - Fix issue
 
-Version 1.9.1
+### 1.9.1
+
 - Add QR Code login
 - Add GA
 - Remove unsupported login method
 - Fix some bugs and error handling issues.
 
-Version 1.8.1
+### 1.8.1
+
 - fix bugs:
   - auto select out of bound exception
   - check game path before open game
 
 - features
   - user can choose not to open game autoly
-  - keep logged in 
-  
-Version 1.7.0 
+  - keep logged in
+
+### 1.7.0
+
 - multiple account and password save/load
 
-Version 1.6.5
+### 1.6.5
+
 - Dynamic load game list.
 - Add User-Agent at any request.
 
-Version 1.6.3 
+### 1.6.3
+
 - Vakten update.
 
-Version 1.6.2
+### 1.6.2
+
 - Support GAMAOTP (Thanks to 小艾).
 - Auto select after login.
 
-Version 1.6.1 
+### 1.6.1
+
 - Support other games of Beanfun.
 
-Versiom 1.6.0 
+### 1.6.0
+
 - Support PlaySafe PKI API.
 - Now can auto-login (responsed to the latest update of MapleStory).
 
-Version 1.5.6 
+### 1.5.6
+
 - Testing PlaySafe PKI API.
 - Added version log to the checking dialog.
 
-Version 1.5.5 
+### 1.5.5
+
 - Fixed cannot get OTP bug.
 - Disable keeplogged temporary.
 
-Version 1.5.4 
+### 1.5.4
+
 - Added exception messages(Help me debug).
 - Added some if-else statement in backgroundworker.
 - Temporary disable the keeplogged feature.
 
-Version 1.5.3
+### 1.5.3
+
 - Fixed OTPUnknown bug.
 - Fixed OTP and GAMAOTP login bug.
 - Now can scroll the account list.
@@ -189,71 +205,87 @@ Version 1.5.3
 - Added some error messages.
 - Still working on keeplogged bug.
 
-Version 1.5.2 
+### 1.5.2
+
 - Fixed version check bug.
 
-Version 1.5.1 
+### 1.5.1
+
 - Add version checking.
 
-Version 1.5 
+### 1.5
+
 - Rewrite the code.
 
-Version 1.4.4 
+### 1.4.4
+
 - Fixed ping bug (unstable).
 - Added tooltips.
 
-Version 1.4.3
+### 1.4.3
+
 - Changed ping url and fixed keeplogged bug.
 - Fixed .NET textbox full mode bug.
 - Fixed session key bug.
 
-Version 1.4.2
+### 1.4.2
+
 - Remove auto generate OTP with double click event on listview.
 - Fixed long delay session key bug.
 
-Version 1.4.1
+### 1.4.1
+
 - Fixed re-login bug.
 
-Version 1.4
+### 1.4
+
 - Now can login with PlaySafe (2nd generation only).
 
-Version 1.3.4
+### 1.3.4
+
 - Fix the latest change of beanfun webtoken (f**k you!).
 
-Version 1.3.3
+### 1.3.3
+
 - Bug fixed for re-login.
 - Add feature to keep logged in.
 
-Version 1.3.2
+### 1.3.2
+
 - Now can login with OTP (untested).
 - Now can login with OTP type:E(聰明鎖) (untested).
 - Fix login UI responsed to login method.
 
-Version 1.3.1
+### 1.3.1
+
 - Now can login with GAMAOTP (untested).
 
-Version 1.3
+### 1.3
+
 - Now can login with keypasco(金鑰一哥).
 - Add login backgroundworker.
 - Bug fixed.
 
-Version 1.2.1
+### 1.2.1
+
 - Bug fixed.
 
-Version 1.2 
+### 1.2
+
 - Adjust UI and UX.
 - Seperate code.
 - Fix bugs.
 - Now can automatically run the game.
 - Add background worker thread.
 
-Version 1.1
+### 1.1
+
 - Adjust UI and UX.
 - Replace icon with a big fat pig head (oh yeah).
 - Fix bugs.
 - Adjust code arrangement and add comments.
 
-Version 1.0
+### 1.0
+
 - First deployment.
 
-==============================

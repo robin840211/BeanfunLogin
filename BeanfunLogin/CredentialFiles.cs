@@ -67,13 +67,15 @@ namespace BeanfunLogin
         public static void Write(string path, byte[] data)
         {
             Directory.CreateDirectory(FixedPathSettingsProvider.DirectoryPath);
-            string tempPath = path + ".tmp";
+            // Unique names, so two running copies never share a temporary file.
+            string unique = "." + Guid.NewGuid().ToString("N");
+            string tempPath = path + unique + ".tmp";
             try
             {
                 File.WriteAllBytes(tempPath, data);
                 if (File.Exists(path))
                 {
-                    string backupPath = path + ".bak";
+                    string backupPath = path + unique + ".bak";
                     try
                     {
                         File.Replace(tempPath, path, backupPath);

@@ -352,6 +352,9 @@ namespace BeanfunLogin
                 }
                 catch (Exception ex)
                 {
+                    // The file still holds the previous password, which may
+                    // belong to another account; stop using it.
+                    Properties.Settings.Default.entropy = "";
                     MessageBox.Show("無法儲存帳號密碼：" + ex.Message);
                 }
             }

@@ -84,8 +84,19 @@ namespace BeanfunLogin
             }
         }
 
+        private const string IpBlockedMessage = "短時間內連線過於頻繁，IP 已被 Beanfun 暫時鎖定。\n請等待數分鐘後再試。";
+
         public bool errexit(string msg, int method, string title = null)
         {
+            if (this.bfClient != null && this.bfClient.IpBlocked)
+            {
+                // Not a fault of the program or the account; never exit for it.
+                MessageBox.Show(IpBlockedMessage, title);
+                if (method == 1)
+                    BackToLogin();
+                return false;
+            }
+
             switch (msg)
             {
                 case "LoginNoResponse":

@@ -15,6 +15,13 @@ namespace BeanfunLogin
         private System.Net.CookieContainer CookieContainer;
         private Uri ResponseUri;
         public string errmsg;
+        // True when the last response was the "IP temporarily locked" page.
+        public bool IpBlocked { get; private set; }
+
+        private static bool IsBlockPage(string url)
+        {
+            return url != null && url.IndexOf("BlockIPMessage", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
         private string webtoken;
         private string requestVerificationToken;
         public List<AccountList> accountList;
@@ -82,6 +89,10 @@ namespace BeanfunLogin
         {
           WebResponse webResponse = base.GetWebResponse(request);
             this.ResponseUri = webResponse.ResponseUri;
+            // Beanfun answers with this page while the IP address is
+            // temporarily locked after too many requests.
+            string location = webResponse.Headers["Location"];
+            this.IpBlocked = IsBlockPage(webResponse.ResponseUri.ToString()) || IsBlockPage(location);
             return webResponse;
         }
 

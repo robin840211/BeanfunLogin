@@ -15,6 +15,7 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Reset a damaged settings file to the defaults and notify the user, instead of failing to start.
 - Keep the remembered password and the saved account list (`UserState.dat`, `UserList.dat`) in `%LOCALAPPDATA%\BeanfunLogin` instead of next to the program; the first run moves an earlier file that can still be decrypted.
 - Show a message and continue when a credential file cannot be written, instead of interrupting the login.
+- Show a dedicated message when Beanfun has temporarily locked the IP address after too many requests, instead of another error or closing the program.
 - Show a message for an unexpected error at startup instead of ending without a window.
 - Start keep-alive only after a successful login and stop it on logout or when returning to the login screen; a failed logout request no longer affects closing the program or returning to the login screen.
 - Fix auto login always loading the MapleStory account list instead of the list for the game selected last time.

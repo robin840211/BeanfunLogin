@@ -402,7 +402,11 @@ namespace BeanfunLogin
             this.loginMethodInput.Enabled = true;
             wait_qrWorker_notify.Visible = false;
             if (this.qrcodeClass == null)
+            {
                 wait_qrWorker_notify.Text = "QRCode取得失敗";
+                if (this.bfClient != null && this.bfClient.IpBlocked)
+                    MessageBox.Show(IpBlockedMessage);
+            }
             else
             {
                 qrcodeImg.Image = qrcodeClass.bitmap;

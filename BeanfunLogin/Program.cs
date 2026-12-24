@@ -50,7 +50,7 @@ namespace BeanfunLogin
                 // Read one setting to load the settings file before the main form uses it.
                 Properties.Settings.Default.loginGame.ToString();
                 if (FixedPathSettingsProvider.WasReset)
-                    MessageBox.Show("設定檔已損毀，已重置為預設值，程式將繼續執行。\n記住的帳號與選項需要重新設定。",
+                    MessageBox.Show("設定檔已損毀，已重置為預設值。\n記住的帳號與選項需要重新設定。",
                         "BeanfunLogin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
                 Application.Run(new main());

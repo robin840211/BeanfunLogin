@@ -44,7 +44,23 @@ namespace BeanfunLogin
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new main());
+
+            try
+            {
+                // Read one setting to load the settings file before the main form uses it.
+                Properties.Settings.Default.loginGame.ToString();
+                if (FixedPathSettingsProvider.WasReset)
+                    MessageBox.Show("設定檔已損毀，已重置為預設值，程式將繼續執行。\n記住的帳號與選項需要重新設定。",
+                        "BeanfunLogin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+
+                Application.Run(new main());
+            }
+            catch (Exception e) when (!System.Diagnostics.Debugger.IsAttached)
+            {
+                // Show startup failures instead of ending without a window.
+                MessageBox.Show("程式發生未預期的錯誤，即將關閉。\n\n" + e,
+                    "BeanfunLogin", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

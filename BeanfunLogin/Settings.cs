@@ -6,6 +6,7 @@
     //  在設定值變更之後引發 PropertyChanged 事件。
     //  在載入設定值之後引發 SettingsLoaded 事件。
     //  在儲存設定值之前引發 SettingsSaving 事件。
+    [System.Configuration.SettingsProvider(typeof(BeanfunLogin.FixedPathSettingsProvider))]
     internal sealed partial class Settings {
         
         public Settings() {

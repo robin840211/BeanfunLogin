@@ -32,7 +32,8 @@ namespace BeanfunLogin
 
             try
             {
-                db = JsonConvert.DeserializeObject<Dictionary<string, string>>(raw);
+                // An empty value deserializes to null without an exception.
+                db = JsonConvert.DeserializeObject<Dictionary<string, string>>(raw) ?? db;
             }
             catch
             {

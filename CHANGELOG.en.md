@@ -6,24 +6,25 @@
 
 Formal releases are listed newest first. Historical CI and testing tags are separated because their tag numbers do not form a single product-version sequence.
 
-## Unreleased
+## Releases
+
+### 1.13.0
 
 - Remember the game and the game account for "auto select next time" instead of the list position, so another account is no longer selected after switching games, signing in with a different Beanfun account, or a change in the list order.
 - Remove the hidden "keep logged in" option; the program always contacts Beanfun once a minute while signed in, which matches the previous default.
 - Retry keep-alive requests in the background after a failure, stop quietly after 5 consecutive failures, and resume after the next password retrieval; a failed password retrieval no longer stops them.
-- Store settings at a fixed location, `%LOCALAPPDATA%\BeanfunLogin\settings.xml`, so they are kept after an update or after moving the program; the first run takes over the most recently used earlier settings.
+- Store settings at a fixed location, `%LOCALAPPDATA%\BeanfunLogin\settings.xml`, so they are kept after an update or after moving the program; the first run takes over the earlier settings.
 - Reset a damaged settings file to the defaults and notify the user, instead of failing to start.
 - Keep the remembered password and the saved account list (`UserState.dat`, `UserList.dat`) in `%LOCALAPPDATA%\BeanfunLogin` instead of next to the program; the first run moves an earlier file that can still be decrypted.
 - Show a message and continue when a credential file cannot be written, instead of interrupting the login.
 - Show a dedicated message when Beanfun has temporarily locked the IP address after too many requests, instead of another error or closing the program.
-- Always use the new QR image and hide the option for the old one, which no longer loads; add a reload button for the QR code.
+- Hide the "use new QRCode image" option and always use the new image; add a reload button for the QR code.
 - Copy the login link by clicking the QR code; opening the link on a phone launches the beanfun! app directly.
-- Show the reason when the QR code cannot be loaded instead of an empty area or the previous QR code, and clear the QR code on screen when switching between the old and new image.
+- Show a message when the QR code cannot be loaded or is no longer valid, instead of an empty area or the previous QR code.
 - Show a message for an unexpected error at startup instead of ending without a window.
 - Start keep-alive only after a successful login and stop it on logout or when returning to the login screen; a failed logout request no longer affects closing the program or returning to the login screen.
 - Fix auto login always loading the MapleStory account list instead of the list for the game selected last time.
-
-## Releases
+- Add a project site built from the readme and the changelog; each release also includes a fixed-name `BeanfunLogin.zip`.
 
 ### 1.12.0
 
@@ -310,3 +311,4 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 
 - First deployment.
 
+<!-- site:end -->

@@ -67,11 +67,11 @@ The **儲存** (save), **讀取** (load), and **刪除** (delete) buttons next t
 
 - **The program asks for .NET Framework.** Install [.NET Framework 4.7.2](https://dotnet.microsoft.com/download/dotnet-framework/net472) or later.
 - **The game does not start, or asks to be run as administrator.** Set the game path again. If that fails, open the game executable's **Properties**, enable **Run this program as an administrator** on the **Compatibility** tab, and start the game manually.
-- **After updating the launcher, the game no longer opens automatically.** Set the game path again and make sure **自動開啟遊戲** is enabled.
+- **After updating the launcher, the game no longer opens automatically.** Set the game path again and make sure **自動開啟遊戲** is enabled. You can also start the game yourself and paste the account and password on its login screen.
 - **Nothing happens after a game patch.** Run the game executable once by hand so it can update itself.
 - **The laptop has no separate `Insert` key.** On most laptops, `Shift`+`Fn`+`Delete` (the key shared with `Insert`) pastes.
 
-Report other problems in [Issues](https://github.com/robin840211/BeanfunLogin/issues).
+Report other problems in [Issues](https://github.com/robin840211/BeanfunLogin/issues), and follow the template to include your system version and the steps to reproduce.
 
 <!-- site:end -->
 

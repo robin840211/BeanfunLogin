@@ -41,7 +41,7 @@ git push origin master
 
 ## 準備版本號
 
-以 [AssemblyInfo.cs](BeanfunLogin/Properties/AssemblyInfo.cs) 的 `AssemblyVersion` 為準。假設已發布 `1.12.0`，下一次修正可改為：
+以 [AssemblyInfo.cs](https://github.com/robin840211/BeanfunLogin/blob/master/BeanfunLogin/Properties/AssemblyInfo.cs) 的 `AssemblyVersion` 為準。假設已發布 `1.12.0`，下一次修正可改為：
 
 ```csharp
 [assembly: AssemblyVersion("1.12.1")]
@@ -103,4 +103,4 @@ git tag --list 'Release-*' --sort=-version:refname
 | 顯示 Tag 已存在 | 先查看對應的 Release。若要發布另一版，更新版號、提交並推送後再執行。 |
 | 建置或上傳失敗 | 在 Actions 開啟失敗的步驟查看訊息。若已進入發布階段，重試前先核對 Tag、Release 草稿與附件。 |
 
-建置與發布以 GitHub Actions 為主。[AppVeyor 設定範本](appveyor.yml.example) 僅留作備考，目前未啟用。
+建置與發布以 GitHub Actions 為主。[AppVeyor 設定範本](https://github.com/robin840211/BeanfunLogin/blob/master/appveyor.yml.example) 僅留作備考，目前未啟用。

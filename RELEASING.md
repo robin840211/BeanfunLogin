@@ -71,7 +71,7 @@ git push origin master
 3. 點選 **Run workflow**，選擇 `master`，再按 **Run workflow** 確認。
 4. 等待 `build` 和 `publish` 都成功，再到 [Releases](https://github.com/robin840211/BeanfunLogin/releases) 核對版本與附件。
 
-以 `1.12.1` 為例，工作流程會在本次執行的提交上建立 `Release-1.12.1`，發布標題為 `BeanfunLogin 1.12.1` 的 Release，自動產生更新說明並附上：
+以 `1.12.1` 為例，工作流程會在本次執行的提交上建立 `Release-1.12.1`，發布標題為 `BeanfunLogin 1.12.1` 的 Release。更新說明取自兩份 CHANGELOG 中該版本（`### 1.12.1`）的條目，後面接 GitHub 自動產生的說明；CHANGELOG 沒有該版本時只有自動產生的部分。Release 附上：
 
 - `BeanfunLogin.exe`：單檔執行檔
 - `BeanfunLogin-v1.12.1.zip`：含單檔執行檔的壓縮包

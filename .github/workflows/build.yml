@@ -43,6 +43,13 @@ jobs:
           Compress-Archive $exe.FullName "dist/BeanfunLogin-v$version.zip"
           # Fixed name for the releases/latest/download link on the site.
           Copy-Item "dist/BeanfunLogin-v$version.zip" dist/BeanfunLogin.zip
+          # Release notes: this version's section from both changelogs, when present.
+          $notes = foreach ($file in 'CHANGELOG.md', 'CHANGELOG.en.md') {
+            $text = Get-Content $file -Raw -Encoding UTF8
+            $pattern = '(?ms)^### ' + [regex]::Escape($version) + '[ \t]*\r?\n(.*?)(?=^##|^<!--|\z)'
+            if ($text -match $pattern -and $Matches[1].Trim()) { $Matches[1].Trim(); '' }
+          }
+          if ($notes) { [IO.File]::WriteAllLines("$PWD/dist/release-notes.md", [string[]]$notes) }
           "version=$version" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
@@ -75,5 +82,8 @@ jobs:
             echo "::error::Tag $tag already exists"
             exit 1
           fi
+          # Without a changelog section the notes are only the generated ones.
+          notes=()
+          if [ -s dist/release-notes.md ]; then notes=(--notes-file dist/release-notes.md); fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "BeanfunLogin $VERSION" \
-            --generate-notes dist/BeanfunLogin.exe "dist/BeanfunLogin-v$VERSION.zip" dist/BeanfunLogin.zip dist/BeanfunLogin.msi
+            "${notes[@]}" --generate-notes dist/BeanfunLogin.exe "dist/BeanfunLogin-v$VERSION.zip" dist/BeanfunLogin.zip dist/BeanfunLogin.msi

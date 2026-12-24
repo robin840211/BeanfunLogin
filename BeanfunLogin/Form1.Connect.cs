@@ -440,7 +440,7 @@ namespace BeanfunLogin
             bool available = this.qrLink != null;
             qrLinkHint.Visible = available;
             qrcodeImg.Cursor = available ? Cursors.Hand : Cursors.Default;
-            Tip.SetToolTip(qrcodeImg, available ? "點一下複製登入連結，在手機上開啟可直接叫出 beanfun! App" : null);
+            Tip.SetToolTip(qrcodeImg, available ? "點擊複製登入 Deeplink" : null);
         }
 
         // The server may wrap the app link in a redirect page address,

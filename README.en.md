@@ -99,15 +99,19 @@ Report other problems in [Issues](https://github.com/robin840211/BeanfunLogin/is
 
 This repository is a fork of [BeanfunLogin/BeanfunLogin](https://github.com/BeanfunLogin/BeanfunLogin), now maintained by [@robin840211](https://github.com/robin840211) with the aim of keeping it usable as Beanfun changes.
 
+The original project:
+
 - **Kai Hao ([@kevin940726](https://github.com/kevin940726))**: the original author, who created this project.
-- **[@xnum](https://github.com/xnum)**: collaborator on the original project, who maintained it for years and added features such as managing several accounts.
-- **[@dkalke](https://github.com/dkalke)**: provided fixed builds along the way.
-- **[@justmatthew00](https://github.com/justmatthew00)**: fixes for Mabinogi and other games, which this repository drew on.
+- **[@xnum](https://github.com/xnum)**: collaborator, who maintained it for years and added features such as managing several accounts.
 - Everyone who contributed to the original project.
 
-The QR login link follows the approach of [pungin/Beanfun](https://github.com/pungin/Beanfun).
+Work consulted while maintaining this fork (not part of this repository's commit history, so listed here):
 
-Released under the [MIT License](LICENSE.md).
+- **[@dkalke](https://github.com/dkalke)**: provided fixed builds while Beanfun was changing its login.
+- **[@justmatthew00](https://github.com/justmatthew00)**: fixes for Mabinogi and other games, which the related fixes here drew on.
+- **[pungin/Beanfun](https://github.com/pungin/Beanfun)**: the QR login link follows the approach of this project.
+
+Released under the [MIT License](https://github.com/robin840211/BeanfunLogin/blob/master/LICENSE.md).
 
 <!-- site:end -->
 

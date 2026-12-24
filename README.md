@@ -119,15 +119,19 @@ Beanfun 會暫時阻擋短時間內連線過多的 IP。等待幾分鐘後再按
 
 本 repo 是 [BeanfunLogin/BeanfunLogin](https://github.com/BeanfunLogin/BeanfunLogin) 的 fork，目前由 [@robin840211](https://github.com/robin840211) 維護，目標是讓它在官方改版後能繼續使用。
 
+原專案：
+
 - **Kai Hao（[@kevin940726](https://github.com/kevin940726)）**：原作者，建立了這個專案。
-- **[@xnum](https://github.com/xnum)**：原專案的協作者，長期維護並加入多帳號管理等功能。
-- **[@dkalke](https://github.com/dkalke)**：協助提供過相應的修復版。
-- **[@justmatthew00](https://github.com/justmatthew00)**：瑪奇等其他遊戲的修復，本 repo 借鑒參考了這些修改。
+- **[@xnum](https://github.com/xnum)**：協作者，長期維護並加入多帳號管理等功能。
 - 原專案歷來的所有貢獻者。
 
-QRCode 登入連結的做法參考了 [pungin/Beanfun](https://github.com/pungin/Beanfun)。
+維護過程中參考過的修改與協助（不在本 repo 的提交紀錄中，特此列出）：
 
-以 [MIT License](LICENSE.md) 授權。
+- **[@dkalke](https://github.com/dkalke)**：在官方改版期間提供過修復版。
+- **[@justmatthew00](https://github.com/justmatthew00)**：瑪奇等其他遊戲的修復，本 repo 相關的修正參考了這些修改。
+- **[pungin/Beanfun](https://github.com/pungin/Beanfun)**：QRCode 登入連結的做法參考自這個專案。
+
+以 [MIT License](https://github.com/robin840211/BeanfunLogin/blob/master/LICENSE.md) 授權。
 
 <!-- site:end -->
 

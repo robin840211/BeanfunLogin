@@ -9,6 +9,10 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Remember the game and the game account for "auto select next time" instead of the list position, so another account is no longer selected after switching games, signing in with a different Beanfun account, or a change in the list order.
 - Remove the hidden "keep logged in" option; the program always contacts Beanfun once a minute while signed in, which matches the previous default.
 - Retry keep-alive requests in the background after a failure, stop quietly after 5 consecutive failures, and resume after the next password retrieval; a failed password retrieval no longer stops them.
+- Store settings at a fixed location, `%LOCALAPPDATA%\BeanfunLogin\settings.xml`, so they are kept after an update or after moving the program; the first run takes over the most recently used earlier settings.
+- Reset a damaged settings file to the defaults and notify the user, instead of failing to start.
+- Show a message for an unexpected error at startup instead of ending without a window.
+- Start keep-alive only after a successful login and stop it on logout or when returning to the login screen; a failed logout request no longer affects closing the program or returning to the login screen.
 - Fix auto login always loading the MapleStory account list instead of the list for the game selected last time.
 
 ## Releases

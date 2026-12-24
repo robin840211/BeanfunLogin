@@ -46,8 +46,6 @@ namespace BeanfunLogin
         // Login completed.
         private void loginWorker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (!this.pingWorker.IsBusy)
-                this.pingWorker.RunWorkerAsync();
             Debug.WriteLine("loginWorker end");
             this.panel2.Enabled = true;
             this.UseWaitCursor = false;
@@ -92,7 +90,8 @@ namespace BeanfunLogin
                     Properties.Settings.Default.Save();
                     this.getOtpWorker.RunWorkerAsync(autoSelectIndex);
                 }
-                if (!this.pingWorker.IsBusy)
+                // getOtpWorker waits for the ping worker to stop; it restarts it when done.
+                if (this.bfClient != null && !this.loginWorker.IsBusy && !this.getOtpWorker.IsBusy && !this.pingWorker.IsBusy)
                     this.pingWorker.RunWorkerAsync();
                 ShowToolTip(listView1, "步驟1", "選擇欲開啟的遊戲帳號，雙擊以複製帳號。");
                 ShowToolTip(getOtpButton, "步驟2", "按下以在右側產生並自動複製密碼，至遊戲中貼上帳密登入。");
@@ -291,7 +290,9 @@ namespace BeanfunLogin
 
             }
 
-            if (!this.pingWorker.IsBusy)
+            // errexit may have returned to the login screen, where the QR worker
+            // can already have created a new client that is not logged in.
+            if (this.bfClient != null && !this.loginWorker.IsBusy && !this.qrWorker.IsBusy && !this.pingWorker.IsBusy)
                 this.pingWorker.RunWorkerAsync();
         }
 
@@ -353,10 +354,15 @@ namespace BeanfunLogin
                     continue;
                 }
 
+                if (this.bfClient == null)
+                {
+                    Debug.WriteLine("break due to no client");
+                    break;
+                }
+
                 try
                 {
-                    if (this.bfClient != null)
-                        this.bfClient.Ping();
+                    this.bfClient.Ping();
                     failures = 0;
                 }
                 catch (Exception ex)

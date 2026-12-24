@@ -47,7 +47,17 @@ namespace BeanfunLogin
         public main()
         {
             this.FormClosing += new FormClosingEventHandler((sender, e) => {
-                if (this.bfClient != null) this.bfClient.Logout();
+                if (this.bfClient != null)
+                {
+                    try
+                    {
+                        this.bfClient.Logout();
+                    }
+                    catch (Exception ex)
+                    {
+                        Debug.WriteLine("logout failed: " + ex.Message);
+                    }
+                }
             });
 
             InitializeComponent();
@@ -126,6 +136,10 @@ namespace BeanfunLogin
             panel1.SendToBack();
             panel2.BringToFront();
             Properties.Settings.Default.autoLogin = false;
+            if (this.pingWorker.IsBusy)
+            {
+                this.pingWorker.CancelAsync();
+            }
             init();
             comboBox1_SelectedIndexChanged(null, null);
 
@@ -653,7 +667,18 @@ namespace BeanfunLogin
 
         private void button1_Click(object sender, EventArgs e)
         {
-            this.bfClient.Logout();
+            if (this.pingWorker.IsBusy)
+            {
+                this.pingWorker.CancelAsync();
+            }
+            try
+            {
+                this.bfClient.Logout();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("logout failed: " + ex.Message);
+            }
             BackToLogin();
         }
 

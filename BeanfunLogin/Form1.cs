@@ -555,7 +555,7 @@ namespace BeanfunLogin
             passLabel.Visible = true;
             passwdInput.Visible = true;
 
-            useNewQRCode.Visible = false;
+            qrReload.Visible = false;
             qrcodeImg.Visible = false;
             SetQrLink(null);
 
@@ -578,20 +578,16 @@ namespace BeanfunLogin
                 passLabel.Visible = false;
                 passwdInput.Visible = false;
 
-                useNewQRCode.Visible = true;
+                // The old QR image no longer loads; its checkbox stays hidden
+                // and unsaved, so the new image is always used.
+                qrReload.Visible = true;
                 qrcodeImg.Visible = true;
 
                 rememberAccount.Visible = false;
                 rememberAccPwd.Visible = false;
                 checkBox3.Visible = false;
                 loginButton.Visible = false;
-                qrcodeImg.Image = null;
-                wait_qrWorker_notify.Text = "取得QRCode中 請稍後";
-                wait_qrWorker_notify.Visible = true;
-
-                this.qrWorker.RunWorkerAsync(!useNewQRCode.Checked);
-                this.loginMethodInput.Enabled = false;
-                this.useNewQRCode.Enabled = false;
+                ReloadQrCode();
             }
             else
             {
@@ -736,21 +732,29 @@ namespace BeanfunLogin
 
         private void useNewQRCode_CheckedChanged(object sender, EventArgs e)
         {
-            Properties.Settings.Default.Save();
             if (this.loginMethodInput.SelectedIndex == (int)LoginMethod.QRCode)
-            {
-                // Drop the QR code on screen and fetch the other kind.
-                if (this.qrWorker.IsBusy)
-                    return;
-                qrCheckLogin.Enabled = false;
-                SetQrLink(null);
-                qrcodeImg.Image = null;
-                wait_qrWorker_notify.Text = "取得QRCode中 請稍後";
-                wait_qrWorker_notify.Visible = true;
-                this.loginMethodInput.Enabled = false;
-                this.useNewQRCode.Enabled = false;
-                this.qrWorker.RunWorkerAsync(!useNewQRCode.Checked);
-            }
+                ReloadQrCode();
+        }
+
+        private void qrReload_Click(object sender, EventArgs e)
+        {
+            ReloadQrCode();
+        }
+
+        // Drops the QR code on screen and fetches a new one.
+        private void ReloadQrCode()
+        {
+            if (this.qrWorker.IsBusy)
+                return;
+            qrCheckLogin.Enabled = false;
+            SetQrLink(null);
+            qrcodeImg.Image = null;
+            wait_qrWorker_notify.Text = "取得 QRCode 中\n請稍後";
+            wait_qrWorker_notify.Visible = true;
+            this.loginMethodInput.Enabled = false;
+            this.useNewQRCode.Enabled = false;
+            this.qrReload.Enabled = false;
+            this.qrWorker.RunWorkerAsync(!useNewQRCode.Checked);
         }
 
         // game changed event

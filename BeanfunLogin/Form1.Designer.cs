@@ -62,6 +62,7 @@
             this.useNewQRCode = new System.Windows.Forms.CheckBox();
             this.qrcodeImg = new System.Windows.Forms.PictureBox();
             this.qrLinkHint = new System.Windows.Forms.Label();
+            this.qrReload = new System.Windows.Forms.Button();
             this.getOtpWorker = new System.ComponentModel.BackgroundWorker();
             this.loginWorker = new System.ComponentModel.BackgroundWorker();
             this.pingWorker = new System.ComponentModel.BackgroundWorker();
@@ -226,6 +227,7 @@
             // 
             this.panel2.Controls.Add(this.wait_qrWorker_notify);
             this.panel2.Controls.Add(this.qrLinkHint);
+            this.panel2.Controls.Add(this.qrReload);
             this.panel2.Controls.Add(this.gamaotp_challenge_code_output);
             this.panel2.Controls.Add(this.export);
             this.panel2.Controls.Add(this.import);
@@ -251,13 +253,13 @@
             // 
             // wait_qrWorker_notify
             // 
-            this.wait_qrWorker_notify.AutoSize = true;
             this.wait_qrWorker_notify.Font = new System.Drawing.Font("微軟正黑體", 14.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
-            this.wait_qrWorker_notify.Location = new System.Drawing.Point(47, 120);
+            this.wait_qrWorker_notify.Location = new System.Drawing.Point(46, 52);
             this.wait_qrWorker_notify.Name = "wait_qrWorker_notify";
-            this.wait_qrWorker_notify.Size = new System.Drawing.Size(258, 30);
+            this.wait_qrWorker_notify.Size = new System.Drawing.Size(190, 190);
             this.wait_qrWorker_notify.TabIndex = 44;
-            this.wait_qrWorker_notify.Text = "取得QRCode中 請稍後";
+            this.wait_qrWorker_notify.Text = "取得 QRCode 中\n請稍後";
+            this.wait_qrWorker_notify.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             this.wait_qrWorker_notify.Visible = false;
             // 
             // gamaotp_challenge_code_output
@@ -432,20 +434,20 @@
             // useNewQRCode
             // 
             this.useNewQRCode.AutoSize = true;
-            this.useNewQRCode.Checked = global::BeanfunLogin.Properties.Settings.Default.useNewQRCode;
+            this.useNewQRCode.Checked = true;
             this.useNewQRCode.CheckState = System.Windows.Forms.CheckState.Checked;
-            this.useNewQRCode.DataBindings.Add(new System.Windows.Forms.Binding("Checked", global::BeanfunLogin.Properties.Settings.Default, "useNewQRCode", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
             this.useNewQRCode.Location = new System.Drawing.Point(46, 48);
             this.useNewQRCode.Name = "useNewQRCode";
             this.useNewQRCode.Size = new System.Drawing.Size(188, 23);
             this.useNewQRCode.TabIndex = 45;
             this.useNewQRCode.Text = "使用新版 QRCode 圖片";
             this.useNewQRCode.UseVisualStyleBackColor = true;
+            this.useNewQRCode.Visible = false;
             this.useNewQRCode.CheckedChanged += new System.EventHandler(this.useNewQRCode_CheckedChanged);
             // 
             // qrcodeImg
             // 
-            this.qrcodeImg.Location = new System.Drawing.Point(46, 70);
+            this.qrcodeImg.Location = new System.Drawing.Point(46, 52);
             this.qrcodeImg.Name = "qrcodeImg";
             this.qrcodeImg.Size = new System.Drawing.Size(190, 190);
             this.qrcodeImg.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -454,13 +456,24 @@
             this.qrcodeImg.Visible = false;
             this.qrcodeImg.Click += new System.EventHandler(this.qrcodeImg_Click);
             // 
+            // qrReload
+            // 
+            this.qrReload.Location = new System.Drawing.Point(185, 17);
+            this.qrReload.Name = "qrReload";
+            this.qrReload.Size = new System.Drawing.Size(84, 29);
+            this.qrReload.TabIndex = 47;
+            this.qrReload.Text = "重新載入";
+            this.qrReload.UseVisualStyleBackColor = true;
+            this.qrReload.Visible = false;
+            this.qrReload.Click += new System.EventHandler(this.qrReload_Click);
+            // 
             // qrLinkHint
             // 
-            this.qrLinkHint.Font = new System.Drawing.Font("微軟正黑體", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
+            this.qrLinkHint.Font = new System.Drawing.Font("微軟正黑體", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
             this.qrLinkHint.ForeColor = System.Drawing.SystemColors.GrayText;
-            this.qrLinkHint.Location = new System.Drawing.Point(46, 261);
+            this.qrLinkHint.Location = new System.Drawing.Point(46, 245);
             this.qrLinkHint.Name = "qrLinkHint";
-            this.qrLinkHint.Size = new System.Drawing.Size(190, 15);
+            this.qrLinkHint.Size = new System.Drawing.Size(190, 18);
             this.qrLinkHint.TabIndex = 46;
             this.qrLinkHint.Text = "點擊 QR 碼可複製登入連結";
             this.qrLinkHint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -570,6 +583,7 @@
         private System.Windows.Forms.CheckBox autoPaste;
         private System.Windows.Forms.PictureBox qrcodeImg;
         private System.Windows.Forms.Label qrLinkHint;
+        private System.Windows.Forms.Button qrReload;
         private System.ComponentModel.BackgroundWorker qrWorker;
         private System.Windows.Forms.Label wait_qrWorker_notify;
         private System.Windows.Forms.Timer qrCheckLogin;

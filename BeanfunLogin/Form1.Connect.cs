@@ -402,6 +402,7 @@ namespace BeanfunLogin
             this.loginMethodInput.Enabled = true;
             wait_qrWorker_notify.Visible = false;
             this.useNewQRCode.Enabled = true;
+            this.qrReload.Enabled = true;
             // A request that threw leaves the previous QR code in place.
             if (e.Error != null)
                 this.qrcodeClass = null;
@@ -412,12 +413,15 @@ namespace BeanfunLogin
                 qrCheckLogin.Enabled = false;
                 qrcodeImg.Image = null;
                 // Say why the QR code area stays empty.
-                if (this.bfClient != null && this.bfClient.IpBlocked)
+                bool blocked = this.bfClient != null && this.bfClient.IpBlocked;
+                if (blocked)
                     wait_qrWorker_notify.Text = "連線過於頻繁被阻擋\n請稍候幾分鐘再試";
                 else
                     wait_qrWorker_notify.Text = "QRCode 取得失敗\n請稍後再試";
                 wait_qrWorker_notify.Visible = true;
                 SetQrLink(null);
+                if (blocked)
+                    errexit(IpBlockedMessage, 2);
             }
             else
             {
@@ -474,6 +478,9 @@ namespace BeanfunLogin
                 return;
             }
             int res = this.bfClient.QRCodeCheckLoginStatus(this.qrcodeClass);
+            // The block page also reads as "expired"; do not reload into the block.
+            if (res == -2 && this.bfClient.IpBlocked)
+                res = -1;
             if (res != 0)
             {
                 this.qrCheckLogin.Enabled = false;
@@ -482,11 +489,24 @@ namespace BeanfunLogin
             }
             if (res == 1)
             {
+                // Stays reachable by keyboard behind the account panel;
+                // returning to the login screen fetches a QR code and enables it again.
+                this.qrReload.Enabled = false;
                 loginButton_Click(null, null);
             }
             if (res == -2)
             {
                 comboBox1_SelectedIndexChanged(null, null);
+            }
+            if (res == -1)
+            {
+                // Checking stopped; this QR code can no longer complete a login.
+                bool blocked = this.bfClient.IpBlocked;
+                qrcodeImg.Image = null;
+                wait_qrWorker_notify.Text = blocked ? "連線過於頻繁被阻擋\n請稍候幾分鐘再試" : "QRCode 已失效\n請重新載入";
+                wait_qrWorker_notify.Visible = true;
+                if (blocked)
+                    errexit(IpBlockedMessage, 2);
             }
         }
     }

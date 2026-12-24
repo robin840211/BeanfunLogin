@@ -16,7 +16,8 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Keep the remembered password and the saved account list (`UserState.dat`, `UserList.dat`) in `%LOCALAPPDATA%\BeanfunLogin` instead of next to the program; the first run moves an earlier file that can still be decrypted.
 - Show a message and continue when a credential file cannot be written, instead of interrupting the login.
 - Show a dedicated message when Beanfun has temporarily locked the IP address after too many requests, instead of another error or closing the program.
-- Copy the login link by clicking the QR code (new QR image only); opening the link on a phone launches the beanfun! app directly.
+- Always use the new QR image and hide the option for the old one, which no longer loads; add a reload button for the QR code.
+- Copy the login link by clicking the QR code; opening the link on a phone launches the beanfun! app directly.
 - Show the reason when the QR code cannot be loaded instead of an empty area or the previous QR code, and clear the QR code on screen when switching between the old and new image.
 - Show a message for an unexpected error at startup instead of ending without a window.
 - Start keep-alive only after a successful login and stop it on logout or when returning to the login screen; a failed logout request no longer affects closing the program or returning to the login screen.

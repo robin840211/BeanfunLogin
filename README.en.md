@@ -59,7 +59,7 @@ The **儲存** (save), **讀取** (load), and **刪除** (delete) buttons next t
 
 ## Data and privacy
 
-- The remembered password is stored in `UserState.dat` and the saved account list in `UserList.dat`. Both are created in the program's working directory (normally the folder containing the executable) and encrypted with the Windows Data Protection API (DPAPI), so only the same Windows user can decrypt them. Do not share these files.
+- The remembered password is stored in `UserState.dat` and the saved account list in `UserList.dat`. Both are kept in `%LOCALAPPDATA%\BeanfunLogin` and encrypted with the Windows Data Protection API (DPAPI), so only the same Windows user can decrypt them. Do not share these files.
 - The remembered Beanfun account name (without the password), the game account for auto select, and the option settings are stored unencrypted in `%LOCALAPPDATA%\BeanfunLogin\settings.xml`. The file is kept when you update or move the program; if it is damaged, the program resets it to the defaults and tells you.
 - Since 1.12.0 the program collects and sends no usage statistics. It connects only to Beanfun services and to the GitHub API for the update check.
 

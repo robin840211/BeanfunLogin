@@ -171,22 +171,23 @@ namespace BeanfunLogin
                 // Handle settings.
                 if (Properties.Settings.Default.rememberAccount == true)
                     this.accountInput.Text = Properties.Settings.Default.AccountID;
+                CredentialFiles.Migrate(CredentialFiles.UserStatePath, Properties.Settings.Default.entropy);
                 if (Properties.Settings.Default.rememberPwd == true)
                 {
                     this.rememberAccount.Enabled = false;
                     // Load password.
-                    if (File.Exists("UserState.dat"))
+                    if (File.Exists(CredentialFiles.UserStatePath))
                     {
                         try
                         {
-                            Byte[] cipher = File.ReadAllBytes("UserState.dat");
+                            Byte[] cipher = File.ReadAllBytes(CredentialFiles.UserStatePath);
                             string entropy = Properties.Settings.Default.entropy;
                             byte[] plaintext = ProtectedData.Unprotect(cipher, Encoding.UTF8.GetBytes(entropy), DataProtectionScope.CurrentUser);
                             this.passwdInput.Text = System.Text.Encoding.UTF8.GetString(plaintext);
                         }
-                        catch
+                        catch (Exception e)
                         {
-                            File.Delete("UserState.dat");
+                            CredentialFiles.DeleteUndecryptable(CredentialFiles.UserStatePath, e);
                         }
                     }
                 }
@@ -338,21 +339,33 @@ namespace BeanfunLogin
                 Properties.Settings.Default.AccountID = this.accountInput.Text;
             if (this.rememberAccPwd.Checked == true)
             {
-                using (BinaryWriter writer = new BinaryWriter(File.Open("UserState.dat", FileMode.Create)))
+                try
                 {
                     // Create random entropy of 8 characters.
                     var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
                     var random = new Random();
                     string entropy = new string(Enumerable.Repeat(chars, 8).Select(s => s[random.Next(s.Length)]).ToArray());
 
+                    CredentialFiles.Write(CredentialFiles.UserStatePath, ciphertext(this.passwdInput.Text, entropy));
+                    // Keep the old entropy unless the new file was written.
                     Properties.Settings.Default.entropy = entropy;
-                    writer.Write(ciphertext(this.passwdInput.Text, entropy));
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("無法儲存帳號密碼：" + ex.Message);
                 }
             }
             else
             {
                 Properties.Settings.Default.entropy = "";
-                File.Delete("UserState.dat");
+                try
+                {
+                    CredentialFiles.Delete(CredentialFiles.UserStatePath);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("無法儲存帳號密碼：" + ex.Message);
+                }
             }
             Properties.Settings.Default.Save();
 

@@ -13,6 +13,8 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Retry keep-alive requests in the background after a failure, stop quietly after 5 consecutive failures, and resume after the next password retrieval; a failed password retrieval no longer stops them.
 - Store settings at a fixed location, `%LOCALAPPDATA%\BeanfunLogin\settings.xml`, so they are kept after an update or after moving the program; the first run takes over the most recently used earlier settings.
 - Reset a damaged settings file to the defaults and notify the user, instead of failing to start.
+- Keep the remembered password and the saved account list (`UserState.dat`, `UserList.dat`) in `%LOCALAPPDATA%\BeanfunLogin` instead of next to the program; the first run moves an earlier file that can still be decrypted.
+- Show a message and continue when a credential file cannot be written, instead of interrupting the login.
 - Show a message for an unexpected error at startup instead of ending without a window.
 - Start keep-alive only after a successful login and stop it on logout or when returning to the login screen; a failed logout request no longer affects closing the program or returning to the login screen.
 - Fix auto login always loading the MapleStory account list instead of the list for the game selected last time.

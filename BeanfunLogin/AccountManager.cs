@@ -86,10 +86,8 @@ namespace BeanfunLogin
                 var bytes = new byte[memoryStream.Length];
                 memoryStream.Read(bytes, 0, (int)memoryStream.Length);
 
-                writeRawData(Convert.ToBase64String(bytes));
+                return writeRawData(Convert.ToBase64String(bytes));
             }
-
-            return true;
         }
         #endregion
 
@@ -102,18 +100,19 @@ namespace BeanfunLogin
         {
             try
             {
-                if (File.Exists("UserList.dat"))
+                CredentialFiles.Migrate(CredentialFiles.UserListPath, Properties.Settings.Default.entropyForList);
+                if (File.Exists(CredentialFiles.UserListPath))
                 {
                     try
                     {
-                        Byte[] cipher = File.ReadAllBytes("UserList.dat");
+                        Byte[] cipher = File.ReadAllBytes(CredentialFiles.UserListPath);
                         string entropy = Properties.Settings.Default.entropyForList;
                         byte[] plaintext = ProtectedData.Unprotect(cipher, Encoding.UTF8.GetBytes(entropy), DataProtectionScope.CurrentUser);
                         return System.Text.Encoding.UTF8.GetString(plaintext);
                     }
-                    catch
+                    catch (Exception e)
                     {
-                        File.Delete("UserList.dat");
+                        CredentialFiles.DeleteUndecryptable(CredentialFiles.UserListPath, e);
                     }
                 }
 
@@ -126,19 +125,26 @@ namespace BeanfunLogin
          * encrypt plaintext and store to File
          * and save key in Program Setting
          */
-        private void writeRawData(string plaintext)
+        private bool writeRawData(string plaintext)
         {
-            using (BinaryWriter writer = new BinaryWriter(File.Open("UserList.dat", FileMode.Create)))
+            try
             {
                 // Create random entropy of 8 characters.
                 var chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
                 var random = new Random();
                 string entropy = new string(Enumerable.Repeat(chars, 8).Select(s => s[random.Next(s.Length)]).ToArray());
 
+                CredentialFiles.Write(CredentialFiles.UserListPath, ciphertext(plaintext, entropy));
+                // Keep the old entropy unless the new file was written.
                 Properties.Settings.Default.entropyForList = entropy;
-                writer.Write(ciphertext(plaintext, entropy));
+                Properties.Settings.Default.Save();
+                return true;
             }
-            Properties.Settings.Default.Save();
+            catch (Exception e)
+            {
+                MessageBox.Show("無法儲存帳號密碼：" + e.Message);
+                return false;
+            }
         }
 
         private byte[] ciphertext(string plaintext, string key)
@@ -237,14 +243,12 @@ namespace BeanfunLogin
                     accountRecords = (AccountRecords)bformatter.Deserialize(stream);
                 }
                 accRecInit();
-                storeRecord();
+                return storeRecord();
             }
             catch
             {
                 return false;
             }
-
-            return true;
         }
 
         public string exportRecord()

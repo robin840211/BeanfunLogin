@@ -86,6 +86,7 @@
     <Compile Include="FormAccRecovery.Designer.cs">
       <DependentUpon>FormAccRecovery.cs</DependentUpon>
     </Compile>
+    <Compile Include="CredentialFiles.cs" />
     <Compile Include="FixedPathSettingsProvider.cs" />
     <Compile Include="GamePathDB.cs" />
     <Compile Include="ModifyRegistry.cs" />

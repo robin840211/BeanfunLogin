@@ -57,7 +57,7 @@
 
 ## 資料與隱私
 
-- 記住的密碼存在 `UserState.dat`，多組帳密存在 `UserList.dat`，兩者都建立在程式的工作目錄（一般就是程式所在資料夾），以 Windows 資料保護 API（DPAPI）加密，只有同一個 Windows 使用者能解開。請勿將這兩個檔案提供給他人。
+- 記住的密碼存在 `UserState.dat`，多組帳密存在 `UserList.dat`，兩者都放在 `%LOCALAPPDATA%\BeanfunLogin`，以 Windows 資料保護 API（DPAPI）加密，只有同一個 Windows 使用者能解開。請勿將這兩個檔案提供給他人。
 - 記住的 Beanfun 帳號（不含密碼）、自動選擇的遊戲帳號與各項選項存在 `%LOCALAPPDATA%\BeanfunLogin\settings.xml`，未加密。更新版本或搬動程式位置都會沿用這份設定；檔案損毀時程式會自動重置為預設值並提示。
 - 自 1.12.0 起，程式不再蒐集或傳送任何使用統計。程式只會連線到 Beanfun 的服務，以及 GitHub 的版本檢查 API。
 

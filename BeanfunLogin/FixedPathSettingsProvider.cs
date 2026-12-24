@@ -22,6 +22,7 @@ namespace BeanfunLogin
         private static readonly string BaseDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "BeanfunLogin");
 
+        public static readonly string DirectoryPath = BaseDirectory;
         public static readonly string FilePath = Path.Combine(BaseDirectory, "settings.xml");
         public static readonly string DamagedFilePath = FilePath + ".bad";
 
@@ -38,6 +39,10 @@ namespace BeanfunLogin
         // Set when the file exists but could not be opened. Nothing is
         // written in that case, so an intact file is never replaced by defaults.
         private static bool fileUnavailable;
+
+        // True when the settings file could not be read, so the values in
+        // use are defaults rather than what the file holds.
+        public static bool FileUnavailable { get { return fileUnavailable; } }
 
         public override string ApplicationName
         {

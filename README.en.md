@@ -33,7 +33,7 @@ On startup the program checks this repository's Releases and notifies you once a
 
 1. Start `BeanfunLogin.exe` and choose a login mode:
    - **Regular login (一般登入)**: enter your Beanfun account and password, then select **登入**.
-   - **QRCode**: scan the QR code with the beanfun! app. If scanning fails, toggle **使用新版 QRCode 圖片** and try again.
+   - **QRCode**: scan the QR code with the beanfun! app. If scanning fails, toggle **使用新版 QRCode 圖片** and try again. With the new image, click the QR code to copy the login link; opening it on a phone launches the beanfun! app directly.
 2. After signing in, choose the game and the game account, then select **獲取密碼** (the button reads **啟動遊戲** until an account is selected). The program retrieves the OTP and starts the game according to your settings.
 3. The retrieved password is copied to the clipboard automatically. Press `Shift`+`Insert` in the password field of the game's login screen to paste it.
 4. To paste the game account, double-click it in the list to copy it. The clipboard holds one item at a time, so copy and paste the account and the password separately; click the password field in the program to copy the password again.

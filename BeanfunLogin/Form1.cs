@@ -84,7 +84,7 @@ namespace BeanfunLogin
             }
         }
 
-        private const string IpBlockedMessage = "短時間內連線過於頻繁，IP 已被 Beanfun 暫時鎖定。\n請等待數分鐘後再試。";
+        private const string IpBlockedMessage = "連線過於頻繁被阻擋，請稍候幾分鐘再試";
 
         public bool errexit(string msg, int method, string title = null)
         {
@@ -557,6 +557,7 @@ namespace BeanfunLogin
 
             useNewQRCode.Visible = false;
             qrcodeImg.Visible = false;
+            SetQrLink(null);
 
             rememberAccount.Visible = true;
             rememberAccPwd.Visible = true;
@@ -590,6 +591,7 @@ namespace BeanfunLogin
 
                 this.qrWorker.RunWorkerAsync(!useNewQRCode.Checked);
                 this.loginMethodInput.Enabled = false;
+                this.useNewQRCode.Enabled = false;
             }
             else
             {
@@ -737,6 +739,16 @@ namespace BeanfunLogin
             Properties.Settings.Default.Save();
             if (this.loginMethodInput.SelectedIndex == (int)LoginMethod.QRCode)
             {
+                // Drop the QR code on screen and fetch the other kind.
+                if (this.qrWorker.IsBusy)
+                    return;
+                qrCheckLogin.Enabled = false;
+                SetQrLink(null);
+                qrcodeImg.Image = null;
+                wait_qrWorker_notify.Text = "取得QRCode中 請稍後";
+                wait_qrWorker_notify.Visible = true;
+                this.loginMethodInput.Enabled = false;
+                this.useNewQRCode.Enabled = false;
                 this.qrWorker.RunWorkerAsync(!useNewQRCode.Checked);
             }
         }

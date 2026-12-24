@@ -401,17 +401,69 @@ namespace BeanfunLogin
         {
             this.loginMethodInput.Enabled = true;
             wait_qrWorker_notify.Visible = false;
+            this.useNewQRCode.Enabled = true;
+            // A request that threw leaves the previous QR code in place.
+            if (e.Error != null)
+                this.qrcodeClass = null;
+            if (this.loginMethodInput.SelectedIndex != (int)LoginMethod.QRCode)
+                return;
             if (this.qrcodeClass == null)
             {
-                wait_qrWorker_notify.Text = "QRCode取得失敗";
+                qrCheckLogin.Enabled = false;
+                qrcodeImg.Image = null;
+                // Say why the QR code area stays empty.
                 if (this.bfClient != null && this.bfClient.IpBlocked)
-                    MessageBox.Show(IpBlockedMessage);
+                    wait_qrWorker_notify.Text = "連線過於頻繁被阻擋\n請稍候幾分鐘再試";
+                else
+                    wait_qrWorker_notify.Text = "QRCode 取得失敗\n請稍後再試";
+                wait_qrWorker_notify.Visible = true;
+                SetQrLink(null);
             }
             else
             {
+                SetQrLink(this.qrcodeClass.oldAppQRCode ? null : GetQrDeepLink(this.qrcodeClass.value));
                 qrcodeImg.Image = qrcodeClass.bitmap;
                 qrCheckLogin.Enabled = true;
             }
+        }
+
+        // The link the beanfun! app opens for the QR code on screen, or null.
+        private string qrLink;
+
+        private void SetQrLink(string link)
+        {
+            this.qrLink = string.IsNullOrEmpty(link) ? null : link;
+            bool available = this.qrLink != null;
+            qrLinkHint.Visible = available;
+            qrcodeImg.Cursor = available ? Cursors.Hand : Cursors.Default;
+            Tip.SetToolTip(qrcodeImg, available ? "點一下複製登入連結，在手機上開啟可直接叫出 beanfun! App" : null);
+        }
+
+        // The server may wrap the app link in a redirect page address,
+        // .../deeplink?url=<app link>; hand out the app link itself.
+        private static string GetQrDeepLink(string value)
+        {
+            if (string.IsNullOrEmpty(value))
+                return null;
+            Uri uri;
+            if (Uri.TryCreate(value, UriKind.Absolute, out uri)
+                && uri.AbsolutePath.IndexOf("deeplink", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                foreach (string pair in uri.Query.TrimStart('?').Split('&'))
+                {
+                    if (pair.StartsWith("url=", StringComparison.OrdinalIgnoreCase) && pair.Length > 4)
+                        return Uri.UnescapeDataString(pair.Substring(4).Replace("+", "%20"));
+                }
+            }
+            return value;
+        }
+
+        private void qrcodeImg_Click(object sender, EventArgs e)
+        {
+            if (this.qrLink == null)
+                return;
+            if (TrySetClipboardText(this.qrLink, "點擊 QR 碼"))
+                Notification.Show("已複製登入連結", qrcodeImg, qrcodeImg.Width / 2, qrcodeImg.Height / 2, 2000);
         }
 
         private void qrCheckLogin_Tick(object sender, EventArgs e)
@@ -423,7 +475,11 @@ namespace BeanfunLogin
             }
             int res = this.bfClient.QRCodeCheckLoginStatus(this.qrcodeClass);
             if (res != 0)
+            {
                 this.qrCheckLogin.Enabled = false;
+                // The QR code is used up, expired or failed; so is its link.
+                SetQrLink(null);
+            }
             if (res == 1)
             {
                 loginButton_Click(null, null);

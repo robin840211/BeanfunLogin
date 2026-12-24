@@ -61,6 +61,7 @@
             this.loginButton = new System.Windows.Forms.Button();
             this.useNewQRCode = new System.Windows.Forms.CheckBox();
             this.qrcodeImg = new System.Windows.Forms.PictureBox();
+            this.qrLinkHint = new System.Windows.Forms.Label();
             this.getOtpWorker = new System.ComponentModel.BackgroundWorker();
             this.loginWorker = new System.ComponentModel.BackgroundWorker();
             this.pingWorker = new System.ComponentModel.BackgroundWorker();
@@ -224,6 +225,7 @@
             // panel2
             // 
             this.panel2.Controls.Add(this.wait_qrWorker_notify);
+            this.panel2.Controls.Add(this.qrLinkHint);
             this.panel2.Controls.Add(this.gamaotp_challenge_code_output);
             this.panel2.Controls.Add(this.export);
             this.panel2.Controls.Add(this.import);
@@ -450,6 +452,19 @@
             this.qrcodeImg.TabIndex = 43;
             this.qrcodeImg.TabStop = false;
             this.qrcodeImg.Visible = false;
+            this.qrcodeImg.Click += new System.EventHandler(this.qrcodeImg_Click);
+            // 
+            // qrLinkHint
+            // 
+            this.qrLinkHint.Font = new System.Drawing.Font("微軟正黑體", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(136)));
+            this.qrLinkHint.ForeColor = System.Drawing.SystemColors.GrayText;
+            this.qrLinkHint.Location = new System.Drawing.Point(46, 261);
+            this.qrLinkHint.Name = "qrLinkHint";
+            this.qrLinkHint.Size = new System.Drawing.Size(190, 15);
+            this.qrLinkHint.TabIndex = 46;
+            this.qrLinkHint.Text = "點擊 QR 碼可複製登入連結";
+            this.qrLinkHint.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.qrLinkHint.Visible = false;
             // 
             // getOtpWorker
             // 
@@ -554,6 +569,7 @@
         private System.Windows.Forms.CheckBox checkBox1;
         private System.Windows.Forms.CheckBox autoPaste;
         private System.Windows.Forms.PictureBox qrcodeImg;
+        private System.Windows.Forms.Label qrLinkHint;
         private System.ComponentModel.BackgroundWorker qrWorker;
         private System.Windows.Forms.Label wait_qrWorker_notify;
         private System.Windows.Forms.Timer qrCheckLogin;

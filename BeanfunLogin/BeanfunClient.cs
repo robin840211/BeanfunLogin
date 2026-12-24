@@ -22,6 +22,13 @@ namespace BeanfunLogin
         {
             return url != null && url.IndexOf("BlockIPMessage", StringComparison.OrdinalIgnoreCase) >= 0;
         }
+        // Gamania moved the Taiwan Beanfun sites to these hosts in December 2026.
+        // The portal issues the session key and the web token; all requests of
+        // one session must stay on the same portal host.
+        public const string PortalHost = "https://tw.games.gamania.com";
+        public const string LoginHost = "https://login.games.gamania.com";
+        public const string AuthHost = "https://auth.games.gamania.com";
+
         private string webtoken;
         private string requestVerificationToken;
         public List<AccountList> accountList;
@@ -98,7 +105,7 @@ namespace BeanfunLogin
 
         private string GetCookie(string cookieName)
         {
-            foreach (Cookie cookie in this.CookieContainer.GetCookies(new Uri("https://tw.beanfun.com/")))
+            foreach (Cookie cookie in this.CookieContainer.GetCookies(new Uri(PortalHost + "/")))
             {
                 if (cookie.Name == cookieName)
                 {
@@ -126,7 +133,7 @@ namespace BeanfunLogin
         {
             byte[] raw = null;
 
-            raw = this.DownloadData("https://tw.beanfun.com/beanfun_block/generic_handlers/echo_token.ashx?webtoken=1");
+            raw = this.DownloadData(PortalHost + "/beanfun_block/generic_handlers/echo_token.ashx?webtoken=1");
             string ret = Encoding.GetString(raw);
             Debug.WriteLine(GetCurrentTime() + " @ " +ret);
         }

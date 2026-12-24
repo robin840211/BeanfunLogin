@@ -18,49 +18,167 @@ namespace BeanfunLogin
     public partial class BeanfunClient : WebClient
     {
 
-        private string RegularLogin(string id, string pass, string skey)
+        // Posts JSON to the login site the way its own page does.
+        private JObject PostLoginJson(string path, string skey, JObject body)
         {
+            Headers.Set("Referer", LoginHost + "/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+            Headers.Set("X-Requested-With", "XMLHttpRequest");
+            Headers.Set("Content-Type", "application/json");
+            Headers.Remove("requestverificationtoken");
+            if (!string.IsNullOrEmpty(requestVerificationToken))
+                Headers.Set("requestverificationtoken", requestVerificationToken);
             try
             {
-                string response = this.DownloadString("https://tw.newlogin.beanfun.com/login/id-pass_form.aspx?skey=" + skey);
-                Regex regex = new Regex("id=\"__VIEWSTATE\" value=\"(.*)\" />");
-                if (!regex.IsMatch(response))
-                    {this.errmsg = "LoginNoViewstate"; return null;}
-                string viewstate = regex.Match(response).Groups[1].Value;
+                this.Headers.Set("User-Agent", userAgent);
+                byte[] raw = UploadData(LoginHost + path, "POST", Encoding.UTF8.GetBytes(body.ToString(Formatting.None)));
+                string response = Encoding.UTF8.GetString(raw);
+                if (IsHtmlLikeResponse(response))
+                    return null;
+                try { return JObject.Parse(response); }
+                catch { return null; }
+            }
+            finally
+            {
+                // UploadValues refuses to run with a JSON content type left behind.
+                Headers.Remove("Content-Type");
+                Headers.Remove("X-Requested-With");
+                Headers.Remove("requestverificationtoken");
+            }
+        }
 
-                regex = new Regex("id=\"__EVENTVALIDATION\" value=\"(.*)\" />");
-                if (!regex.IsMatch(response))
-                    { this.errmsg = "LoginNoEventvalidation"; return null; }
-                string eventvalidation = regex.Match(response).Groups[1].Value;
-                regex = new Regex("id=\"__VIEWSTATEGENERATOR\" value=\"(.*)\" />");
-                if (!regex.IsMatch(response))
-                { this.errmsg = "LoginNoViewstateGenerator"; return null; }
-                string viewstateGenerator = regex.Match(response).Groups[1].Value;
+        private const string UseQrCodeHint = "請改用 QRCode 登入。";
 
-                NameValueCollection payload = new NameValueCollection();
-                payload.Add("__EVENTTARGET", "");
-                payload.Add("__EVENTARGUMENT", "");
-                payload.Add("__VIEWSTATE", viewstate);
-                payload.Add("__VIEWSTATEGENERATOR", viewstateGenerator);
-                payload.Add("__EVENTVALIDATION", eventvalidation);
-                payload.Add("t_AccountID", id);
-                payload.Add("t_Password", pass);
-                payload.Add("btn_login", "登入");
+        private static string LoginFailureMessage(JObject reply, string fallback)
+        {
+            string message = (string)reply["ResultMessage"];
+            if (string.IsNullOrWhiteSpace(message))
+                message = fallback;
+            // The site asks for its "I'm not a robot" check, which needs a browser.
+            JToken data = reply["ResultData"];
+            bool wantsCaptcha = data != null && data.Type == JTokenType.Object && (bool?)data["IsRecaptcha"] == true;
+            if (message.Contains("機器人") || (wantsCaptcha && message == fallback))
+                message += "\n" + UseQrCodeHint;
+            return message;
+        }
 
-                response = Encoding.UTF8.GetString(this.UploadValues("https://tw.newlogin.beanfun.com/login/id-pass_form.aspx?skey=" + skey, payload));
+        // Account and password login on the current login site: ask for the
+        // account type, send the password, then read the form that hands the
+        // session back to the portal.
+        private bool RegularLogin(string id, string pass, string skey, out NameValueCollection payload, out string returnUrl)
+        {
+            payload = null;
+            returnUrl = null;
+            try
+            {
+                JObject body = new JObject();
+                body["Account"] = id;
+                body["Captcha"] = "";
+                JObject reply = PostLoginJson("/Login/CheckAccountType", skey, body);
+                if (reply == null)
+                { this.errmsg = "登入失敗，無法辨識伺服器的回應。"; return false; }
+                if ((int?)reply["ResultCode"] != 1)
+                { this.errmsg = LoginFailureMessage(reply, "登入失敗，帳號無法使用。"); return false; }
+                JToken data = reply["ResultData"];
+                bool isGamaPass = data != null && data.Type == JTokenType.Object && (bool?)data["IsGamaPass"] == true;
+                if (isGamaPass)
+                { this.errmsg = "此帳號已開通 gamapass，無法以帳號密碼登入。\n" + UseQrCodeHint; return false; }
+                if ((int?)reply["Result"] == 2)
+                { this.errmsg = "此帳號需要 OTP 驗證，無法以帳號密碼登入。\n" + UseQrCodeHint; return false; }
 
-                regex = new Regex("akey=(.*)");
-                if (!regex.IsMatch(this.ResponseUri.ToString()))
-                { this.errmsg = "LoginNoAkey"; return null; }
-                string akey = regex.Match(this.ResponseUri.ToString()).Groups[1].Value;
+                body = new JObject();
+                body["Account"] = id;
+                body["Captcha"] = "";
+                body["Pasw"] = pass;
+                body["IsMobile"] = false;
+                reply = PostLoginJson("/Login/AccountLogin", skey, body);
+                if (reply == null)
+                { this.errmsg = "登入失敗，無法辨識伺服器的回應。"; return false; }
+                int? code = (int?)reply["ResultCode"];
+                if (code == null)
+                { this.errmsg = "登入失敗，無法辨識伺服器的回應。"; return false; }
+                if (code == 0)
+                { this.errmsg = LoginFailureMessage(reply, "登入失敗，伺服器沒有說明原因。"); return false; }
+                if (code == 2)
+                {
+                    if ((string)reply["ResultMessage"] == "AccountLock")
+                        this.errmsg = "帳號已被鎖定，請至 Beanfun 官方網站處理。";
+                    else
+                        this.errmsg = "此帳號需要進階驗證，無法以帳號密碼登入。\n" + UseQrCodeHint;
+                    return false;
+                }
 
-                return akey;
+                return TryReadSendLoginForm(skey, true, out payload, out returnUrl);
+            }
+            catch (WebException e)
+            {
+                // An answer with an error status, such as a rejected request
+                // token, is not a connection problem.
+                HttpWebResponse http = e.Response as HttpWebResponse;
+                if (http == null)
+                    throw;
+                this.errmsg = "登入失敗，伺服器拒絕了請求（HTTP " + (int)http.StatusCode + "）。\n" + UseQrCodeHint;
+                return false;
             }
             catch (Exception e)
             {
                 this.errmsg = "LoginUnknown\n\n" + e.Message + "\n" + e.StackTrace;
-                return null;
+                return false;
             }
+        }
+
+        // Reads the form /Login/SendLogin answers with after a confirmed login;
+        // posting it to the portal completes the session there.
+        private bool TryReadSendLoginForm(string skey, bool requireAuthKey, out NameValueCollection payload, out string returnUrl)
+        {
+            payload = null;
+            returnUrl = null;
+            Headers.Set("Referer", LoginHost + "/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+            Debug.WriteLine("[Login] Request /Login/SendLogin.");
+            string response = DownloadString(LoginHost + "/Login/SendLogin");
+            Debug.WriteLine("[Login] SendLogin response length: " + response.Length);
+            if (!Regex.IsMatch(response, "<form", RegexOptions.IgnoreCase))
+            {
+                errmsg = "SendLoginHtmlNotForm";
+                Debug.WriteLine("[Login] SendLogin is not a form page.");
+                return false;
+            }
+
+            Regex formRegex = new Regex("<form[^>]*id=[\"']form1[\"'][^>]*action=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
+            Match formMatch = formRegex.Match(response);
+            if (!formMatch.Success)
+            {
+                formRegex = new Regex("<form[^>]*action=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
+                formMatch = formRegex.Match(response);
+            }
+
+            returnUrl = formMatch.Success ? WebUtility.HtmlDecode(formMatch.Groups[1].Value) : PortalHost + "/beanfun_block/bflogin/return.aspx";
+            if (returnUrl.StartsWith("/"))
+                returnUrl = PortalHost + returnUrl;
+            Debug.WriteLine("[Login] Parsed form action = " + returnUrl);
+
+            payload = new NameValueCollection();
+            Regex inputRegex = new Regex("<input[^>]*name=[\"']([^\"']+)[\"'][^>]*value=[\"']([^\"']*)[\"'][^>]*>", RegexOptions.IgnoreCase);
+            foreach (Match input in inputRegex.Matches(response))
+            {
+                if (!payload.AllKeys.Contains(input.Groups[1].Value))
+                    payload.Add(input.Groups[1].Value, WebUtility.HtmlDecode(input.Groups[2].Value));
+            }
+
+            payload["SessionKey"] = skey;
+            if (payload["ServiceAccountSN"] == null)
+                payload["ServiceAccountSN"] = "0";
+            if (payload["ServiceCode"] == null)
+                payload["ServiceCode"] = string.Empty;
+            if (payload["ServiceRegion"] == null)
+                payload["ServiceRegion"] = string.Empty;
+
+            if (requireAuthKey && string.IsNullOrEmpty(payload["AuthKey"]))
+            {
+                errmsg = "SendLoginNoAuthKey";
+                Debug.WriteLine("[Login] AuthKey not found in SendLogin form.");
+                return false;
+            }
+            return true;
         }
 
         public class QRCodeClass
@@ -78,8 +196,8 @@ namespace BeanfunLogin
         private string BuildEntryLoginUrl()
         {
             string dt = DateTime.Now.ToString("yyyyMMddHHmmss.fff");
-            string url = Uri.EscapeDataString("https://tw.beanfun.com/#");
-            return "https://tw.beanfun.com/beanfun_block/bflogin/default.aspx?service=999999_T0&dt=" + dt + "&url=" + url;
+            string url = Uri.EscapeDataString(PortalHost + "/#");
+            return PortalHost + "/beanfun_block/bflogin/default.aspx?service=999999_T0&dt=" + dt + "&url=" + url;
         }
 
         private static string TryGetQueryStringValue(string url, string key)
@@ -138,9 +256,9 @@ namespace BeanfunLogin
             }
 
             Debug.WriteLine("[QR] Step 1-2: Parsed exchange key = " + skey);
-            Headers.Set("Referer", "https://tw.newlogin.beanfun.com/checkin_step2.aspx?skey=" + skey + "&display_mode=2");
+            Headers.Set("Referer", AuthHost + "/checkin_step2.aspx?skey=" + skey + "&display_mode=2");
             Debug.WriteLine("[QR] Step 1-3: Visit Login/Index with pSKey to activate InitLogin.");
-            string indexResponse = DownloadString("https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+            string indexResponse = DownloadString(LoginHost + "/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
             requestVerificationToken = TryExtractRequestVerificationToken(indexResponse);
             if (string.IsNullOrEmpty(requestVerificationToken))
                 Debug.WriteLine("[QR] Step 1-4: __RequestVerificationToken not found on Login/Index.");
@@ -152,7 +270,7 @@ namespace BeanfunLogin
 
         private QRCodeClass GetLegacyQRCodeValue(string skey)
         {
-            string response = DownloadString("https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
+            string response = DownloadString(AuthHost + "/login/qr_form.aspx?skey=" + skey);
             Regex regex = new Regex("id=\"__VIEWSTATE\" value=\"(.*)\" />");
             if (!regex.IsMatch(response))
             {
@@ -169,7 +287,7 @@ namespace BeanfunLogin
             }
             string eventvalidation = regex.Match(response).Groups[1].Value;
 
-            string qrdata = DownloadString("https://tw.newlogin.beanfun.com/generic_handlers/get_qrcodeData.ashx?skey=" + skey + "&startGame=");
+            string qrdata = DownloadString(AuthHost + "/generic_handlers/get_qrcodeData.ashx?skey=" + skey + "&startGame=");
             regex = new Regex("\"strEncryptData\": \"(.*)\"}");
             if (!regex.IsMatch(qrdata))
             {
@@ -179,7 +297,7 @@ namespace BeanfunLogin
 
             string value = regex.Match(qrdata).Groups[1].Value;
             string encryptedData = Uri.UnescapeDataString(value);
-            using (Stream stream = OpenRead("http://tw.newlogin.beanfun.com/qrhandler.ashx?u=" + value))
+            using (Stream stream = OpenRead(AuthHost + "/qrhandler.ashx?u=" + value))
             {
                 QRCodeClass result = new QRCodeClass();
                 result.skey = skey;
@@ -207,9 +325,9 @@ namespace BeanfunLogin
                     return null;
                 }
 
-                Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+                Headers.Set("Referer", LoginHost + "/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
                 Debug.WriteLine("[QR] Step 2: Request InitLogin for QR image.");
-                string response = DownloadString("https://login.beanfun.com/Login/InitLogin");
+                string response = DownloadString(LoginHost + "/Login/InitLogin");
                 Debug.WriteLine("[QR] Step 2-1: InitLogin raw length = " + response.Length);
                 if (IsHtmlLikeResponse(response))
                 {
@@ -277,12 +395,12 @@ namespace BeanfunLogin
         private string LegacyQRCodeLogin(QRCodeClass qrcodeclass)
         {
             string skey = qrcodeclass.skey;
-            Headers.Set("Referer", "https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + skey);
+            Headers.Set("Referer", AuthHost + "/login/qr_form.aspx?skey=" + skey);
             redirect = false;
             byte[] data;
             try
             {
-                data = DownloadData("https://tw.newlogin.beanfun.com/login/qr_step2.aspx?skey=" + skey);
+                data = DownloadData(AuthHost + "/login/qr_step2.aspx?skey=" + skey);
             }
             finally
             {
@@ -307,7 +425,7 @@ namespace BeanfunLogin
             }
             string authkey = regex.Match(response).Groups[1].Value;
             Debug.WriteLine(authkey);
-            DownloadString("https://tw.newlogin.beanfun.com/login/final_step.aspx?akey=" + akey + "&authkey=" + authkey + "&bfapp=1");
+            DownloadString(AuthHost + "/login/final_step.aspx?akey=" + akey + "&authkey=" + authkey + "&bfapp=1");
             return akey;
         }
 
@@ -321,9 +439,9 @@ namespace BeanfunLogin
                 string skey = qrcodeclass.skey;
 
                 Debug.WriteLine("[QR] Step 4: Finalize QR login after CheckLoginStatus=Success.");
-                Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+                Headers.Set("Referer", LoginHost + "/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
                 Debug.WriteLine("[QR] Step 4-1: Request /QRLogin/QRLogin.");
-                string response = DownloadString("https://login.beanfun.com/QRLogin/QRLogin");
+                string response = DownloadString(LoginHost + "/QRLogin/QRLogin");
                 Debug.WriteLine("[QR] Step 4-1 response: " + response);
                 if (IsHtmlLikeResponse(response))
                 {
@@ -332,52 +450,11 @@ namespace BeanfunLogin
                     return null;
                 }
 
-                Debug.WriteLine("[QR] Step 4-2: Request /Login/SendLogin.");
-                response = DownloadString("https://login.beanfun.com/Login/SendLogin");
-                Debug.WriteLine("[QR] Step 4-2 response length: " + response.Length);
-                if (IsHtmlLikeResponse(response) && !Regex.IsMatch(response, "<form", RegexOptions.IgnoreCase))
-                {
-                    errmsg = "SendLoginHtmlNotForm";
-                    Debug.WriteLine("[QR] Step 4-2 failed: SendLogin is not form page.");
+                NameValueCollection payload;
+                string returnUrl;
+                if (!TryReadSendLoginForm(skey, true, out payload, out returnUrl))
                     return null;
-                }
-
-                Regex formRegex = new Regex("<form[^>]*id=[\"']form1[\"'][^>]*action=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
-                Match formMatch = formRegex.Match(response);
-                if (!formMatch.Success)
-                {
-                    formRegex = new Regex("<form[^>]*action=[\"']([^\"']+)[\"'][^>]*>", RegexOptions.IgnoreCase);
-                    formMatch = formRegex.Match(response);
-                }
-
-                string returnUrl = formMatch.Success ? formMatch.Groups[1].Value : "https://tw.beanfun.com/beanfun_block/bflogin/return.aspx";
-                if (returnUrl.StartsWith("/"))
-                    returnUrl = "https://tw.beanfun.com" + returnUrl;
-                Debug.WriteLine("[QR] Step 4-3: Parsed form action = " + returnUrl);
-
-                NameValueCollection payload = new NameValueCollection();
-                Regex inputRegex = new Regex("<input[^>]*name=[\"']([^\"']+)[\"'][^>]*value=[\"']([^\"']*)[\"'][^>]*>", RegexOptions.IgnoreCase);
-                foreach (Match input in inputRegex.Matches(response))
-                {
-                    if (!payload.AllKeys.Contains(input.Groups[1].Value))
-                        payload.Add(input.Groups[1].Value, WebUtility.HtmlDecode(input.Groups[2].Value));
-                }
-
-                payload["SessionKey"] = skey;
-                if (payload["ServiceAccountSN"] == null)
-                    payload["ServiceAccountSN"] = "0";
-                if (payload["ServiceCode"] == null)
-                    payload["ServiceCode"] = string.Empty;
-                if (payload["ServiceRegion"] == null)
-                    payload["ServiceRegion"] = string.Empty;
-
                 string authkey = payload["AuthKey"];
-                if (string.IsNullOrEmpty(authkey))
-                {
-                    errmsg = "SendLoginNoAuthKey";
-                    Debug.WriteLine("[QR] Step 4-4 failed: AuthKey not found in SendLogin form.");
-                    return null;
-                }
 
                 qrcodeclass.loginReturnPayload = payload;
                 qrcodeclass.loginReturnUrl = returnUrl;
@@ -394,7 +471,7 @@ namespace BeanfunLogin
 
         private int LegacyQRCodeCheckLoginStatus(QRCodeClass qrcodeclass)
         {
-            Headers.Set("Referer", "https://tw.newlogin.beanfun.com/login/qr_form.aspx?skey=" + qrcodeclass.skey);
+            Headers.Set("Referer", AuthHost + "/login/qr_form.aspx?skey=" + qrcodeclass.skey);
             NameValueCollection payload = new NameValueCollection();
             payload.Add("data", qrcodeclass.value);
             string response = Encoding.UTF8.GetString(UploadValues("https://tw.bfapp.beanfun.com/api/Check/CheckLoginStatus", payload));
@@ -431,7 +508,7 @@ namespace BeanfunLogin
                     return LegacyQRCodeCheckLoginStatus(qrcodeclass);
 
                 string skey = qrcodeclass.skey;
-                Headers.Set("Referer", "https://login.beanfun.com/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
+                Headers.Set("Referer", LoginHost + "/Login/Index?pSKey=" + Uri.EscapeDataString(skey));
                 Debug.WriteLine("[QR] Step 3: CheckLoginStatus polling...");
                 Headers.Remove("requestverificationtoken");
                 if (!string.IsNullOrEmpty(requestVerificationToken))
@@ -443,8 +520,8 @@ namespace BeanfunLogin
                 {
                     Debug.WriteLine("[QR] Step 3 header: requestverificationtoken is empty.");
                 }
-                // string response = DownloadString("https://login.beanfun.com/QRLogin/CheckLoginStatus");
-                string response = Encoding.UTF8.GetString(UploadValues("https://login.beanfun.com/QRLogin/CheckLoginStatus", new NameValueCollection()));
+                // string response = DownloadString(LoginHost + "/QRLogin/CheckLoginStatus");
+                string response = Encoding.UTF8.GetString(UploadValues(LoginHost + "/QRLogin/CheckLoginStatus", new NameValueCollection()));
                 // Headers.Remove("requestverificationtoken");
                 Debug.WriteLine("[QR] Step 3 response: " + response);
                 if (IsHtmlLikeResponse(response))
@@ -515,10 +592,19 @@ namespace BeanfunLogin
                     skey = GetSessionkey();
                 }
 
+                NameValueCollection regularPayload = null;
+                string regularReturnUrl = null;
                 switch (loginMethod)
                 {
                     case (int)LoginMethod.Regular:
-                        akey = RegularLogin(id, pass, skey);
+                        if (skey == null)
+                        {
+                            // "LoginNoSkey" would close the program.
+                            this.errmsg = "登入失敗，無法取得登入代碼，請稍後再試。";
+                            return;
+                        }
+                        if (RegularLogin(id, pass, skey, out regularPayload, out regularReturnUrl))
+                            akey = regularPayload["AuthKey"] ?? string.Empty;
                         break;
                     case (int)LoginMethod.QRCode:
                         akey = QRCodeLogin(qrcodeClass);
@@ -531,15 +617,21 @@ namespace BeanfunLogin
                     return;
 
                 NameValueCollection payload;
-                string returnUrl = "https://tw.beanfun.com/beanfun_block/bflogin/return.aspx";
+                string returnUrl = PortalHost + "/beanfun_block/bflogin/return.aspx";
                 if (loginMethod == (int)LoginMethod.QRCode && qrcodeClass != null && qrcodeClass.loginReturnPayload != null)
                 {
                     payload = qrcodeClass.loginReturnPayload;
                     if (!string.IsNullOrEmpty(qrcodeClass.loginReturnUrl))
                         returnUrl = qrcodeClass.loginReturnUrl;
                 }
+                else if (regularPayload != null)
+                {
+                    payload = regularPayload;
+                    returnUrl = regularReturnUrl;
+                }
                 else
                 {
+                    // The old QR flow hands back only the keys.
                     payload = new NameValueCollection();
                     payload.Add("SessionKey", skey);
                     payload.Add("AuthKey", akey);
@@ -550,7 +642,7 @@ namespace BeanfunLogin
                 Debug.WriteLine(response);
                 if (ResponseHeaders["Location"] != null)
                 {
-                    response = DownloadString("https://tw.beanfun.com/" + ResponseHeaders["Location"]);
+                    response = DownloadString(new Uri(new Uri(PortalHost + "/"), ResponseHeaders["Location"]).ToString());
                     Debug.WriteLine(response);
                 }
                 Debug.WriteLine(this.ResponseHeaders);
@@ -577,11 +669,11 @@ namespace BeanfunLogin
 
         public void Logout()
         {
-            string response = this.DownloadString("https://tw.beanfun.com/generic_handlers/remove_bflogin_session.ashx");
-            //response = this.DownloadString("https://tw.newlogin.beanfun.com/logout.aspx?service=999999_T0");
+            string response = this.DownloadString(PortalHost + "/generic_handlers/remove_bflogin_session.ashx");
+            //response = this.DownloadString(AuthHost + "/logout.aspx?service=999999_T0");
             NameValueCollection payload = new NameValueCollection();
             payload.Add("web_token", "1");
-            this.UploadValues("https://tw.newlogin.beanfun.com/generic_handlers/erase_token.ashx", payload);
+            this.UploadValues(AuthHost + "/generic_handlers/erase_token.ashx", payload);
         }
     }
 }

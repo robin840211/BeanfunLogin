@@ -12,7 +12,7 @@ The user interface is in Traditional Chinese. On-screen labels are shown in bold
 ## Current status
 
 - Use **QRCode** login; it needs the beanfun! app on a phone.
-- **Regular login (一般登入)**, account plus password, may no longer work since Beanfun changed its login flow. The option is still there; switch to QRCode when it fails.
+- **Regular login (一般登入)**, account plus password, goes through the current official login page and still needs more real-world use to confirm. It cannot be used for accounts that have gamapass enabled or that need OTP or advanced verification; use QRCode for those.
 - First written for MapleStory (Taiwan). Passwords can also be retrieved for other games in the Beanfun game list; auto input (**自動輸入**) supports MapleStory only.
 
 ## Requirements
@@ -81,13 +81,13 @@ The program creates no files next to the executable. Everything is kept in `%LOC
 - The data is kept when you update or move the program. A damaged `settings.xml` is reset to the defaults and the program tells you.
 - Several copies of the program run by the same Windows user share this data.
 - To remove all data, close the program and delete that folder.
-- The program connects only to Beanfun services and to the GitHub API for the update check. Since 1.12.0 it collects and sends no usage statistics.
+- The program connects only to Beanfun (Gamania) services and to the GitHub API for the update check. Since 1.12.0 it collects and sends no usage statistics.
 
 ## Troubleshooting
 
 - **"連線過於頻繁被阻擋" (blocked for too many requests).** Beanfun temporarily blocks an IP address that connects too often in a short time. Wait a few minutes, then press **重新載入** or sign in again.
 - **The QR code fails to load or is no longer valid.** Press **重新載入**. If it keeps failing, check in a browser whether the official Beanfun site lets you sign in.
-- **Regular login fails.** Use QRCode login instead.
+- **Regular login fails.** Follow the message shown. When it says to use QRCode, or the cause is unclear, use QRCode login instead.
 - **The program asks for .NET Framework.** Install [.NET Framework 4.7.2](https://dotnet.microsoft.com/download/dotnet-framework/net472) or later.
 - **The game does not start, or asks to be run as administrator.** Set the game path again. If that fails, open the game executable's **Properties**, enable **Run this program as an administrator** on the **Compatibility** tab, start the game manually, and paste the account and password on its login screen.
 - **Nothing happens after a game patch.** Run the game executable once by hand so it can update itself.

@@ -203,7 +203,7 @@ namespace BeanfunLogin
 
                 Headers.Set(HttpRequestHeader.Referer, startUrl);
                 string recordResponse = Encoding.UTF8.GetString(
-                    UploadValues("https://tw.beanfun.com/beanfun_block/generic_handlers/record_service_start.ashx", payload));
+                    UploadValues(PortalHost + "/beanfun_block/generic_handlers/record_service_start.ashx", payload));
                 Debug.WriteLine("[OTP] record_service_start response: " + recordResponse);
             }
             catch (Exception e)
@@ -217,7 +217,7 @@ namespace BeanfunLogin
         private string GetOtpSecretCode()
         {
             string response = DownloadString(
-                "https://tw.newlogin.beanfun.com/generic_handlers/get_cookies.ashx",
+                AuthHost + "/generic_handlers/get_cookies.ashx",
                 Encoding.UTF8);
             Match match = Regex.Match(
                 response,
@@ -281,7 +281,7 @@ namespace BeanfunLogin
             string referer)
         {
             StringBuilder url = new StringBuilder(
-                "https://tw.beanfun.com/beanfun_block/generic_handlers/get_webstart_otp.ashx");
+                PortalHost + "/beanfun_block/generic_handlers/get_webstart_otp.ashx");
             url.Append("?SN=").Append(EscapeQueryValue(launchSn));
             url.Append("&WebToken=").Append(EscapeQueryValue(webToken));
             url.Append("&SecretCode=").Append(EscapeQueryValue(secretCode));
@@ -310,7 +310,7 @@ namespace BeanfunLogin
             otpRequest["Hash"] = ggmLauncherHash;
             otpRequest["arch"] = ggmLauncherArchitecture;
             string otpResponse = UploadJson(
-                "https://tw.beanfun.com/beanfun_block/generic_handlers/get_webstart_otp_v2.ashx",
+                PortalHost + "/beanfun_block/generic_handlers/get_webstart_otp_v2.ashx",
                 otpRequest,
                 referer);
 
@@ -383,8 +383,8 @@ namespace BeanfunLogin
             try
             {
                 Debug.WriteLine("[OTP] Step 1: Request game_start_step2.");
-                string startUrl = "https://tw.beanfun.com/beanfun_block/game_zone/game_start_step2.aspx?service_code=" + service_code + "&service_region=" + service_region + "&sotp=" + acc.sotp + "&dt=" + GetCurrentTime(2);
-                Headers.Set(HttpRequestHeader.Referer, "https://tw.beanfun.com/");
+                string startUrl = PortalHost + "/beanfun_block/game_zone/game_start_step2.aspx?service_code=" + service_code + "&service_region=" + service_region + "&sotp=" + acc.sotp + "&dt=" + GetCurrentTime(2);
+                Headers.Set(HttpRequestHeader.Referer, PortalHost + "/");
                 string response = DownloadString(startUrl, Encoding.UTF8);
                 if (response == "")
                 { this.errmsg = "OTPNoResponse"; return null; }
@@ -478,7 +478,7 @@ namespace BeanfunLogin
                 RecordServiceStart(response, startUrl, acc, service_code, service_region, false);
                 Headers.Set(HttpRequestHeader.Referer, startUrl);
                 DownloadString(
-                    "https://tw.beanfun.com/generic_handlers/get_result.ashx?meth=GetResultByLongPolling&key=" +
+                    PortalHost + "/generic_handlers/get_result.ashx?meth=GetResultByLongPolling&key=" +
                     EscapeQueryValue(longPollingMatch.Groups[1].Value) + "&_=" + EscapeQueryValue(GetCurrentTime()),
                     Encoding.UTF8);
 

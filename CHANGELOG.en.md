@@ -6,6 +6,11 @@
 
 Formal releases are listed newest first. Historical CI and testing tags are separated because their tag numbers do not form a single product-version sequence.
 
+## Unreleased
+
+- Connect to the hosts Beanfun uses now: `tw.games.gamania.com`, `login.games.gamania.com` and `auth.games.gamania.com`.
+- Move regular login (account plus password) to the current official login page; the old login form has been shut down. Accounts with gamapass enabled, or needing OTP or advanced verification, are told to use QRCode.
+
 ## Releases
 
 ### 1.13.0

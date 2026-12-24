@@ -51,7 +51,7 @@ layout: null
   .ver a { color:#fff; text-decoration:underline; }
 
   .tabs { display:flex; justify-content:center; gap:.25rem; border-bottom:1px solid var(--line); background:#fafcfc; position:sticky; top:0; }
-  .tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:.8rem 1.4rem .65rem; font:inherit; font-size:1rem; color:#6a7a84; cursor:pointer; }
+  .tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:.8rem 1.4rem .65rem; font:inherit; font-size:1rem; color:#5b6a73; cursor:pointer; }
   .tabs button.on { color:var(--head); border-bottom-color:var(--c2); font-weight:600; }
 
   main { max-width:52rem; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
@@ -62,7 +62,7 @@ layout: null
   main th, main td { border:1px solid var(--line); padding:.4rem .7rem; text-align:left; vertical-align:top; }
   main th { background:#f3f7f8; }
   code { background:#f3f6fa; padding:.1rem .35rem; border-radius:.2rem; font-size:.9em; font-family:Consolas,monospace; }
-  footer { border-top:1px solid var(--line); text-align:center; font-size:.85rem; color:#819198; padding:1.2rem; }
+  footer { border-top:1px solid var(--line); text-align:center; font-size:.85rem; color:#5b6a73; padding:1.2rem; }
 
   [data-lang], [data-tab] { display:none; }
   body.zh [data-lang="zh"], body.en [data-lang="en"] { display:revert; }
@@ -80,8 +80,8 @@ layout: null
 
 <header class="header">
   <div class="lang" role="group" aria-label="Language">
-    <button type="button" data-set-lang="zh" class="on">中文</button>
-    <button type="button" data-set-lang="en">English</button>
+    <button type="button" data-set-lang="zh" class="on" aria-pressed="true">中文</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">English</button>
   </div>
   <h1>BeanfunLogin</h1>
   <p class="tag">
@@ -114,16 +114,16 @@ layout: null
 </header>
 
 <div class="tabs" role="tablist">
-  <button type="button" data-set-tab="guide" class="on"><span data-lang="zh">使用說明</span><span data-lang="en">Guide</span></button>
-  <button type="button" data-set-tab="log"><span data-lang="zh">更新日誌</span><span data-lang="en">Changelog</span></button>
+  <button type="button" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="true" data-set-tab="guide" class="on"><span data-lang="zh">使用說明</span><span data-lang="en">Guide</span></button>
+  <button type="button" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" data-set-tab="log"><span data-lang="zh">更新日誌</span><span data-lang="en">Changelog</span></button>
 </div>
 
 <main>
-  <section data-tab="guide">
+  <section data-tab="guide" role="tabpanel" id="panel-guide" aria-labelledby="tab-guide">
     <div data-lang="zh">{{ guide_zh | markdownify }}</div>
     <div data-lang="en">{{ guide_en | markdownify }}</div>
   </section>
-  <section data-tab="log">
+  <section data-tab="log" role="tabpanel" id="panel-log" aria-labelledby="tab-log">
     <div data-lang="zh">{{ log_zh | markdownify }}</div>
     <div data-lang="en">{{ log_en | markdownify }}</div>
   </section>
@@ -142,10 +142,14 @@ layout: null
       body.className = state.lang + ' t-' + state.tab;
       document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
       document.querySelectorAll('[data-set-lang]').forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-set-lang') === state.lang);
+        var on = b.getAttribute('data-set-lang') === state.lang;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
       document.querySelectorAll('[data-set-tab]').forEach(function (b) {
-        b.classList.toggle('on', b.getAttribute('data-set-tab') === state.tab);
+        var on = b.getAttribute('data-set-tab') === state.tab;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
       });
     }
     // The address keeps the choice, e.g. #en or #en-log, so a link can open a given view.

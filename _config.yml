@@ -10,4 +10,6 @@ exclude:
   - CSharpAnalytics.local
   - BeanfunLogin.sln
   - appveyor.yml.example
-  - RELEASING.md
+# The same headings appear once per language on the page, so skip automatic ids.
+kramdown:
+  auto_ids: false

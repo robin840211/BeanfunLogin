@@ -56,6 +56,10 @@ namespace BeanfunLogin
         // Deletes the file, and the one an earlier version left in the working directory.
         public static void Delete(string path)
         {
+            // The "do not remember" option in use may only be a default while
+            // the settings file is unavailable; keep the stored credentials.
+            if (FixedPathSettingsProvider.FileUnavailable)
+                return;
             if (File.Exists(path))
                 File.Delete(path);
             string oldPath = Path.GetFileName(path);
@@ -66,6 +70,10 @@ namespace BeanfunLogin
         // Writes to a temporary file first, so a failed write keeps the old file.
         public static void Write(string path, byte[] data)
         {
+            // Without the settings file the entropy cannot be saved and the
+            // options in use are defaults; leave the stored credentials alone.
+            if (FixedPathSettingsProvider.FileUnavailable)
+                throw new IOException("設定檔目前無法讀取，請重新啟動程式後再試。");
             Directory.CreateDirectory(FixedPathSettingsProvider.DirectoryPath);
             // Unique names, so two running copies never share a temporary file.
             string unique = "." + Guid.NewGuid().ToString("N");

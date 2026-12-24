@@ -17,6 +17,7 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Reset a damaged settings file to the defaults and notify the user, instead of failing to start.
 - Keep the remembered password and the saved account list (`UserState.dat`, `UserList.dat`) in `%LOCALAPPDATA%\BeanfunLogin` instead of next to the program; the first run moves an earlier file that can still be decrypted.
 - Show a message and continue when a credential file cannot be written, instead of interrupting the login.
+- Leave the saved credentials untouched while the settings file is temporarily unreadable.
 - Show a dedicated message when Beanfun has temporarily locked the IP address after too many requests, instead of another error or closing the program.
 - Hide the "use new QRCode image" option and always use the new image; add a reload button for the QR code.
 - Copy the login link by clicking the QR code; opening the link on a phone launches the beanfun! app directly.

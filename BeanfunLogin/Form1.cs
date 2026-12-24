@@ -146,6 +146,7 @@ namespace BeanfunLogin
             this.Size = new System.Drawing.Size(459, this.Size.Height);
             panel1.SendToBack();
             panel2.BringToFront();
+            panel2.Enabled = true;
             Properties.Settings.Default.autoLogin = false;
             if (this.pingWorker.IsBusy)
             {
@@ -409,6 +410,8 @@ namespace BeanfunLogin
             this.listView1.Enabled = false;
             this.getOtpButton.Enabled = false;
             this.comboBox2.Enabled = false;
+            // Going back now would drop the client the worker is using.
+            this.button1.Enabled = false;
             this.getOtpWorker.RunWorkerAsync(listView1.SelectedItems[0].Index);
         }
 
@@ -424,6 +427,8 @@ namespace BeanfunLogin
         /* Handle other elements' statements. */
         private void BackToLogin_ToolStripMenuItem_Click(object sender, EventArgs e)
         {
+            if (this.getOtpWorker.IsBusy)
+                return;
             BackToLogin();
         }
 
@@ -692,6 +697,8 @@ namespace BeanfunLogin
 
         private void button1_Click(object sender, EventArgs e)
         {
+            if (this.getOtpWorker.IsBusy)
+                return;
             if (this.pingWorker.IsBusy)
             {
                 this.pingWorker.CancelAsync();
@@ -777,9 +784,21 @@ namespace BeanfunLogin
             if (this.bfClient != null && !loginWorker.IsBusy && !getOtpWorker.IsBusy)
             {
                 comboBox2.Enabled = false;
-                this.bfClient.GetAccounts(service_code, service_region);
-                redrawSAccountList();
-                comboBox2.Enabled = true;
+                try
+                {
+                    this.bfClient.GetAccounts(service_code, service_region);
+                }
+                catch (Exception ex)
+                {
+                    // Do not leave the previous game's accounts under the new game.
+                    this.bfClient.accountList.Clear();
+                    this.bfClient.errmsg = "取得帳號列表失敗，請重新選擇遊戲再試一次。\n\n" + ex.Message;
+                }
+                finally
+                {
+                    redrawSAccountList();
+                    comboBox2.Enabled = true;
+                }
                 if (this.bfClient.errmsg != null)
                 {
                     errexit(this.bfClient.errmsg, 2);

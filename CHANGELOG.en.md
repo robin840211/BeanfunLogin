@@ -24,6 +24,8 @@ Formal releases are listed newest first. Historical CI and testing tags are sepa
 - Show a message for an unexpected error at startup instead of ending without a window.
 - Start keep-alive only after a successful login and stop it on logout or when returning to the login screen; a failed logout request no longer affects closing the program or returning to the login screen.
 - Fix auto login always loading the MapleStory account list instead of the list for the game selected last time.
+- Fix an error window when returning to the login screen while a password is being retrieved; going back is disabled until it finishes.
+- Fix the game list staying disabled and still showing the previous game's accounts when switching game fails.
 - Add a project site built from the readme and the changelog; each release also includes a fixed-name `BeanfunLogin.zip`.
 
 ### 1.12.0

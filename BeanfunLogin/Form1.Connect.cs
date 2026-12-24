@@ -70,12 +70,24 @@ namespace BeanfunLogin
                 this.Size = new System.Drawing.Size(300, this.Size.Height);
                 this.panel2.SendToBack();
                 this.panel1.BringToFront();
+                // The login screen stays reachable by keyboard behind the account
+                // screen; BackToLogin enables it again.
+                this.panel2.Enabled = false;
                 this.AcceptButton = this.getOtpButton;
                 // Leave the list unselected when the remembered account is not in it.
                 int autoSelectIndex = FindAutoSelectIndex();
                 if (autoSelectIndex >= 0 && autoSelectIndex < this.listView1.Items.Count)
                     this.listView1.Items[autoSelectIndex].Selected = true;
+                ShowToolTip(listView1, "步驟1", "選擇欲開啟的遊戲帳號，雙擊以複製帳號。");
+                ShowToolTip(getOtpButton, "步驟2", "按下以在右側產生並自動複製密碼，至遊戲中貼上帳密登入。");
+                Tip.SetToolTip(getOtpButton, "點擊獲取密碼");
+                Tip.SetToolTip(listView1, "雙擊即自動複製");
+                Tip.SetToolTip(textBox3, "點擊一次即自動複製");
+                Properties.Settings.Default.showTip = false;
+                Properties.Settings.Default.Save();
                 this.listView1.Select();
+                // Start the worker last, so a failure above cannot return to the
+                // login screen while it runs.
                 if (Properties.Settings.Default.autoSelect == true && autoSelectIndex >= 0 && autoSelectIndex < this.bfClient.accountList.Count())
                 {
                     if (this.pingWorker.IsBusy)
@@ -86,6 +98,7 @@ namespace BeanfunLogin
                     this.listView1.Enabled = false;
                     this.getOtpButton.Enabled = false;
                     this.comboBox2.Enabled = false;
+                    this.button1.Enabled = false;
                     RememberAutoSelectAccount(autoSelectIndex);
                     Properties.Settings.Default.Save();
                     this.getOtpWorker.RunWorkerAsync(autoSelectIndex);
@@ -93,13 +106,6 @@ namespace BeanfunLogin
                 // getOtpWorker waits for the ping worker to stop; it restarts it when done.
                 if (this.bfClient != null && !this.loginWorker.IsBusy && !this.getOtpWorker.IsBusy && !this.pingWorker.IsBusy)
                     this.pingWorker.RunWorkerAsync();
-                ShowToolTip(listView1, "步驟1", "選擇欲開啟的遊戲帳號，雙擊以複製帳號。");
-                ShowToolTip(getOtpButton, "步驟2", "按下以在右側產生並自動複製密碼，至遊戲中貼上帳密登入。");
-                Tip.SetToolTip(getOtpButton, "點擊獲取密碼");
-                Tip.SetToolTip(listView1, "雙擊即自動複製");
-                Tip.SetToolTip(textBox3, "點擊一次即自動複製");
-                Properties.Settings.Default.showTip = false;
-                Properties.Settings.Default.Save();
             }
             catch
             {
@@ -221,6 +227,9 @@ namespace BeanfunLogin
             this.listView1.Enabled = true;
             this.getOtpButton.Enabled = true;
             this.comboBox2.Enabled = true;
+            this.button1.Enabled = true;
+            if (this.bfClient == null)
+                return;
             if (e.Error != null)
             {
                 this.textBox3.Text = "獲取失敗";

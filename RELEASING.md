@@ -75,6 +75,7 @@ git push origin master
 
 - `BeanfunLogin.exe`：單檔執行檔
 - `BeanfunLogin-v1.12.1.zip`：含單檔執行檔的壓縮包
+- `BeanfunLogin.zip`：同一個壓縮包的固定檔名版本，供網站的下載按鈕使用
 - `BeanfunLogin.msi`：Windows 安裝包
 
 發布後，在本機同步並查看 Tag：
@@ -83,6 +84,15 @@ git push origin master
 git fetch origin --tags
 git tag --list 'Release-*' --sort=-version:refname
 ```
+
+## 網站
+
+網站由 GitHub Pages 從 `master` 分支的根目錄發布，推送後自動重建，不需要另外操作。
+
+- 首頁是 [index.html](index.html)，「使用說明」與「更新日誌」兩個分頁的內容直接取自 `README.md`、`README.en.md`、`CHANGELOG.md`、`CHANGELOG.en.md`。
+- 只有夾在 `<!-- site:start -->` 與 `<!-- site:end -->` 兩個註解之間的段落會出現在網站上；調整這兩個註解的位置即可改變顯示範圍。
+- 下載按鈕使用 `releases/latest/download/` 的固定網址，發布新版後自動指向新檔案。
+- 首次啟用：到 GitHub 的 **Settings → Pages**，Source 選「Deploy from a branch」，分支 `master`、資料夾 `/ (root)`。
 
 ## 常見狀況
 

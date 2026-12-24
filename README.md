@@ -6,10 +6,13 @@
 
 [下載最新版本](https://github.com/robin840211/BeanfunLogin/releases/latest) · [版本紀錄](CHANGELOG.md)
 
+<!-- site:start -->
 ## 系統需求
 
 - Windows 7 SP1、Windows 8.1、Windows 10 或更新版本。
 - [.NET Framework 4.7.2](https://dotnet.microsoft.com/download/dotnet-framework/net472) 以上（Windows 10 1803 之後的版本已內建）。
+
+<!-- site:end -->
 
 ## 下載與安裝
 
@@ -18,11 +21,12 @@
 | 檔案 | 說明 |
 | --- | --- |
 | `BeanfunLogin.exe` | 單檔執行檔，放到任意資料夾直接執行 |
-| `BeanfunLogin-v版本.zip` | 上述執行檔的壓縮包 |
+| `BeanfunLogin.zip` | 上述執行檔的壓縮包（另有檔名帶版本號的同一份檔案） |
 | `BeanfunLogin.msi` | 安裝包，會建立開始功能表與桌面捷徑 |
 
 程式啟動時會檢查本 repo 的 Releases，有新版時提醒一次。
 
+<!-- site:start -->
 ## 使用說明
 
 1. 開啟 `BeanfunLogin.exe`，選擇登入模式：
@@ -82,6 +86,8 @@
 **其他問題**
 
 請到 [Issues](https://github.com/robin840211/BeanfunLogin/issues) 回報，並依範本提供系統版本與操作流程。
+
+<!-- site:end -->
 
 ## 開發
 

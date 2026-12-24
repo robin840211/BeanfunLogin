@@ -1,1 +1,13 @@
-theme: jekyll-theme-cayman
+title: BeanfunLogin
+description: 第三方的 Beanfun 遊戲登入器
+# The site is index.html, generated from the README and CHANGELOG files.
+# Keep source code and build files out of the published site.
+exclude:
+  - BeanfunLogin
+  - WiX
+  - packages
+  - temp.local
+  - CSharpAnalytics.local
+  - BeanfunLogin.sln
+  - appveyor.yml.example
+  - RELEASING.md

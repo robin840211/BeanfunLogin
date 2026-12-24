@@ -1,0 +1,177 @@
+---
+layout: null
+---
+{%- comment -%}
+  Site home page. The guide and changelog tabs are generated from README.md,
+  README.en.md, CHANGELOG.md and CHANGELOG.en.md: only the text between
+  "site:start" and "site:end" HTML comments in those files is shown here.
+{%- endcomment -%}
+{%- assign s = '<!-- site:start -->' -%}
+{%- assign e = '<!-- site:end -->' -%}
+{%- capture f %}{% include_relative README.md %}{% endcapture -%}
+{%- assign parts = f | split: s -%}
+{%- capture guide_zh %}{% for p in parts offset:1 %}{{ p | split: e | first }}{% endfor %}{% endcapture -%}
+{%- capture f %}{% include_relative README.en.md %}{% endcapture -%}
+{%- assign parts = f | split: s -%}
+{%- capture guide_en %}{% for p in parts offset:1 %}{{ p | split: e | first }}{% endfor %}{% endcapture -%}
+{%- capture f %}{% include_relative CHANGELOG.md %}{% endcapture -%}
+{%- assign parts = f | split: s -%}
+{%- capture log_zh %}{% for p in parts offset:1 %}{{ p | split: e | first }}{% endfor %}{% endcapture -%}
+{%- capture f %}{% include_relative CHANGELOG.en.md %}{% endcapture -%}
+{%- assign parts = f | split: s -%}
+{%- capture log_en %}{% for p in parts offset:1 %}{{ p | split: e | first }}{% endfor %}{% endcapture -%}
+{%- assign repo = 'https://github.com/robin840211/BeanfunLogin' -%}
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeanfunLogin - 第三方的 Beanfun 遊戲登入器</title>
+<meta name="description" content="第三方的 Beanfun 遊戲登入器 / Unofficial Beanfun game login tool">
+<style>
+  :root { --c1:#155799; --c2:#159957; --text:#3a4a54; --head:#157878; --line:#e3e9ec; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI","Microsoft JhengHei","Noto Sans TC",sans-serif; color:var(--text); line-height:1.75; background:#fff; }
+  a { color:#1e6bb8; text-decoration:none; } a:hover { text-decoration:underline; }
+
+  .header { color:#fff; text-align:center; padding:2.2rem 1.25rem 2.6rem; background:linear-gradient(120deg,var(--c1),var(--c2)); position:relative; }
+  .lang { position:absolute; top:1rem; right:1.25rem; display:flex; border:1px solid rgba(255,255,255,.45); border-radius:1rem; overflow:hidden; font-size:.85rem; }
+  .lang button { background:none; border:0; color:rgba(255,255,255,.8); padding:.25rem .8rem; cursor:pointer; font:inherit; }
+  .lang button.on { background:rgba(255,255,255,.22); color:#fff; font-weight:600; }
+  .header h1 { margin:.4rem 0 .2rem; font-size:2.6rem; letter-spacing:.02em; }
+  .header p.tag { margin:0 auto 1.6rem; max-width:40rem; opacity:.85; font-size:1.05rem; }
+
+  .actions { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.8rem; max-width:56rem; margin:0 auto; }
+  .act { display:block; padding:.75rem .6rem .7rem; border:1px solid rgba(255,255,255,.3); border-radius:.4rem; background:rgba(255,255,255,.09); color:#fff; transition:background .15s,border-color .15s; }
+  .act:hover { background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.6); text-decoration:none; }
+  .act.main { background:rgba(255,255,255,.24); border-color:rgba(255,255,255,.65); }
+  .act b { display:block; font-size:1.02rem; }
+  .act small { display:block; opacity:.8; font-size:.8rem; line-height:1.4; margin-top:.15rem; }
+  .ver { margin-top:1rem; font-size:.85rem; opacity:.8; }
+  .ver a { color:#fff; text-decoration:underline; }
+
+  .tabs { display:flex; justify-content:center; gap:.25rem; border-bottom:1px solid var(--line); background:#fafcfc; position:sticky; top:0; }
+  .tabs button { background:none; border:0; border-bottom:3px solid transparent; padding:.8rem 1.4rem .65rem; font:inherit; font-size:1rem; color:#6a7a84; cursor:pointer; }
+  .tabs button.on { color:var(--head); border-bottom-color:var(--c2); font-weight:600; }
+
+  main { max-width:52rem; margin:0 auto; padding:1.5rem 1.25rem 3rem; }
+  main blockquote { margin:.6rem 0; padding:.1rem 1rem; border-left:.25rem solid var(--line); color:#6a7a84; }
+  main h2 { color:var(--head); font-size:1.4rem; margin:2rem 0 .6rem; font-weight:600; }
+  main h3 { color:var(--head); font-size:1.08rem; margin:1.5rem 0 .3rem; }
+  main table { border-collapse:collapse; width:100%; margin:.6rem 0; font-size:.95rem; }
+  main th, main td { border:1px solid var(--line); padding:.4rem .7rem; text-align:left; vertical-align:top; }
+  main th { background:#f3f7f8; }
+  code { background:#f3f6fa; padding:.1rem .35rem; border-radius:.2rem; font-size:.9em; font-family:Consolas,monospace; }
+  footer { border-top:1px solid var(--line); text-align:center; font-size:.85rem; color:#819198; padding:1.2rem; }
+
+  [data-lang], [data-tab] { display:none; }
+  body.zh [data-lang="zh"], body.en [data-lang="en"] { display:revert; }
+  body.zh span[data-lang="zh"], body.en span[data-lang="en"] { display:inline; }
+  body.t-guide [data-tab="guide"], body.t-log [data-tab="log"] { display:block; }
+
+  @media (max-width:46rem) {
+    .actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .header h1 { font-size:2rem; }
+    .lang { position:static; display:inline-flex; margin-bottom:.6rem; }
+  }
+</style>
+</head>
+<body class="zh t-guide">
+
+<header class="header">
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set-lang="zh" class="on">中文</button>
+    <button type="button" data-set-lang="en">English</button>
+  </div>
+  <h1>BeanfunLogin</h1>
+  <p class="tag">
+    <span data-lang="zh">第三方的 Beanfun 遊戲登入器</span>
+    <span data-lang="en">Unofficial Beanfun game login tool</span>
+  </p>
+
+  <nav class="actions">
+    <a class="act main" href="{{ repo }}/releases/latest/download/BeanfunLogin.exe">
+      <b><span data-lang="zh">下載執行檔</span><span data-lang="en">Download EXE</span></b>
+      <small><span data-lang="zh">單一檔案，免安裝直接執行</span><span data-lang="en">Single file, no installation</span></small>
+    </a>
+    <a class="act" href="{{ repo }}/releases/latest/download/BeanfunLogin.zip">
+      <b><span data-lang="zh">下載壓縮檔</span><span data-lang="en">Download ZIP</span></b>
+      <small><span data-lang="zh">同一個執行檔的 ZIP 包</span><span data-lang="en">The same EXE in a ZIP archive</span></small>
+    </a>
+    <a class="act" href="{{ repo }}/releases/latest/download/BeanfunLogin.msi">
+      <b><span data-lang="zh">下載安裝檔</span><span data-lang="en">Download installer</span></b>
+      <small><span data-lang="zh">MSI，建立開始功能表與桌面捷徑</span><span data-lang="en">MSI with Start Menu and desktop shortcuts</span></small>
+    </a>
+    <a class="act" href="{{ repo }}">
+      <b><span data-lang="zh">在 GitHub 查看</span><span data-lang="en">View on GitHub</span></b>
+      <small><span data-lang="zh">原始碼與問題回報</span><span data-lang="en">Source code and issue tracker</span></small>
+    </a>
+  </nav>
+  <div class="ver">
+    <span data-lang="zh">需要 .NET Framework 4.7.2 以上 · <a href="{{ repo }}/releases">所有版本</a></span>
+    <span data-lang="en">Requires .NET Framework 4.7.2 or later · <a href="{{ repo }}/releases">All releases</a></span>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-set-tab="guide" class="on"><span data-lang="zh">使用說明</span><span data-lang="en">Guide</span></button>
+  <button type="button" data-set-tab="log"><span data-lang="zh">更新日誌</span><span data-lang="en">Changelog</span></button>
+</div>
+
+<main>
+  <section data-tab="guide">
+    <div data-lang="zh">{{ guide_zh | markdownify }}</div>
+    <div data-lang="en">{{ guide_en | markdownify }}</div>
+  </section>
+  <section data-tab="log">
+    <div data-lang="zh">{{ log_zh | markdownify }}</div>
+    <div data-lang="en">{{ log_en | markdownify }}</div>
+  </section>
+</main>
+
+<footer>
+  <span data-lang="zh">以 MIT License 授權 · 本頁內容由 repo 的 README 與 CHANGELOG 自動產生</span>
+  <span data-lang="en">MIT License · Generated from the README and CHANGELOG in the repository</span>
+</footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var state = { lang: 'zh', tab: 'guide' };
+    function apply() {
+      body.className = state.lang + ' t-' + state.tab;
+      document.documentElement.lang = state.lang === 'zh' ? 'zh-Hant' : 'en';
+      document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-set-lang') === state.lang);
+      });
+      document.querySelectorAll('[data-set-tab]').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-set-tab') === state.tab);
+      });
+    }
+    // The address keeps the choice, e.g. #en or #en-log, so a link can open a given view.
+    function read() {
+      var h = location.hash.replace('#', '').split('-');
+      state.lang = h.indexOf('en') >= 0 ? 'en' : 'zh';
+      state.tab = h.indexOf('log') >= 0 ? 'log' : 'guide';
+      apply();
+    }
+    function write() {
+      var h = [];
+      if (state.lang === 'en') h.push('en');
+      if (state.tab === 'log') h.push('log');
+      history.replaceState(null, '', h.length ? '#' + h.join('-') : location.pathname + location.search);
+      apply();
+    }
+    document.addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-set-lang],[data-set-tab]');
+      if (!b) return;
+      if (b.hasAttribute('data-set-lang')) state.lang = b.getAttribute('data-set-lang');
+      else state.tab = b.getAttribute('data-set-tab');
+      write();
+    });
+    window.addEventListener('hashchange', read);
+    read();
+  })();
+</script>
+</body>
+</html>

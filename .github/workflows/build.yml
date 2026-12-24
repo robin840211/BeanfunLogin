@@ -41,6 +41,8 @@ jobs:
           New-Item dist -ItemType Directory
           Copy-Item $exe.FullName, WiX/bin/Release/BeanfunLogin.msi dist
           Compress-Archive $exe.FullName "dist/BeanfunLogin-v$version.zip"
+          # Fixed name for the releases/latest/download link on the site.
+          Copy-Item "dist/BeanfunLogin-v$version.zip" dist/BeanfunLogin.zip
           "version=$version" >> $env:GITHUB_OUTPUT
       - uses: actions/upload-artifact@v7
         if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
@@ -74,4 +76,4 @@ jobs:
             exit 1
           fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "BeanfunLogin $VERSION" \
-            --generate-notes dist/BeanfunLogin.exe "dist/BeanfunLogin-v$VERSION.zip" dist/BeanfunLogin.msi
+            --generate-notes dist/BeanfunLogin.exe "dist/BeanfunLogin-v$VERSION.zip" dist/BeanfunLogin.zip dist/BeanfunLogin.msi

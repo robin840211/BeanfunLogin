@@ -2,6 +2,8 @@
 
 [繁體中文](CHANGELOG.md) | English
 
+<!-- site:start -->
+
 Formal releases are listed newest first. Historical CI and testing tags are separated because their tag numbers do not form a single product-version sequence.
 
 ## Unreleased

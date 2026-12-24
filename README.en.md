@@ -6,12 +6,15 @@ A Windows launcher that signs in to Beanfun, retrieves the one-time password (OT
 
 [Download the latest release](https://github.com/robin840211/BeanfunLogin/releases/latest) · [Changelog](CHANGELOG.en.md)
 
+<!-- site:start -->
 The user interface is in Traditional Chinese. Option names below are followed by their on-screen labels.
 
 ## Requirements
 
 - Windows 7 SP1, Windows 8.1, Windows 10, or later.
 - [.NET Framework 4.7.2](https://dotnet.microsoft.com/download/dotnet-framework/net472) or later (included in Windows 10 version 1803 and later).
+
+<!-- site:end -->
 
 ## Download and install
 
@@ -20,11 +23,12 @@ Pick one file from [Releases](https://github.com/robin840211/BeanfunLogin/releas
 | File | Description |
 | --- | --- |
 | `BeanfunLogin.exe` | Single-file executable; run it from any folder |
-| `BeanfunLogin-vVERSION.zip` | The same executable in a ZIP archive |
+| `BeanfunLogin.zip` | The same executable in a ZIP archive (also published with the version in its name) |
 | `BeanfunLogin.msi` | Installer that adds Start Menu and desktop shortcuts |
 
 On startup the program checks this repository's Releases and notifies you once about each new version.
 
+<!-- site:start -->
 ## Usage
 
 1. Start `BeanfunLogin.exe` and choose a login mode:
@@ -68,6 +72,8 @@ The **儲存** (save), **讀取** (load), and **刪除** (delete) buttons next t
 - **The laptop has no separate `Insert` key.** On most laptops, `Shift`+`Fn`+`Delete` (the key shared with `Insert`) pastes.
 
 Report other problems in [Issues](https://github.com/robin840211/BeanfunLogin/issues).
+
+<!-- site:end -->
 
 ## Development
 

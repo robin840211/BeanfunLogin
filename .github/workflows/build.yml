@@ -40,9 +40,8 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           New-Item dist -ItemType Directory
           Copy-Item $exe.FullName, WiX/bin/Release/BeanfunLogin.msi dist
-          Compress-Archive $exe.FullName "dist/BeanfunLogin-v$version.zip"
-          # Fixed name for the releases/latest/download link on the site.
-          Copy-Item "dist/BeanfunLogin-v$version.zip" dist/BeanfunLogin.zip
+          # Fixed name, so the releases/latest/download link on the site keeps working.
+          Compress-Archive $exe.FullName dist/BeanfunLogin.zip
           # Release notes: this version's section from both changelogs, when present.
           $notes = foreach ($file in 'CHANGELOG.md', 'CHANGELOG.en.md') {
             $text = Get-Content $file -Raw -Encoding UTF8
@@ -86,4 +85,4 @@ jobs:
           notes=()
           if [ -s dist/release-notes.md ]; then notes=(--notes-file dist/release-notes.md); fi
           gh release create "$tag" --target "$GITHUB_SHA" --title "BeanfunLogin $VERSION" \
-            "${notes[@]}" --generate-notes dist/BeanfunLogin.exe "dist/BeanfunLogin-v$VERSION.zip" dist/BeanfunLogin.zip dist/BeanfunLogin.msi
+            "${notes[@]}" --generate-notes dist/BeanfunLogin.exe dist/BeanfunLogin.zip dist/BeanfunLogin.msi

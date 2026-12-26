@@ -29,7 +29,7 @@ Pick one file from [Releases](https://github.com/robin840211/BeanfunLogin/releas
 | File | Description |
 | --- | --- |
 | `BeanfunLogin.exe` | Single-file executable; run it from any folder |
-| `BeanfunLogin.zip` | The same executable in a ZIP archive (also published with the version in its name) |
+| `BeanfunLogin.zip` | The same executable in a ZIP archive |
 | `BeanfunLogin.msi` | Installer that adds Start Menu and desktop shortcuts |
 
 On startup the program checks this repository's Releases and notifies you once about each new version. To update, replace the old file with the new one; settings are kept.

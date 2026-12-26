@@ -27,7 +27,7 @@
 | 檔案 | 說明 |
 | --- | --- |
 | `BeanfunLogin.exe` | 單檔執行檔，放到任意資料夾直接執行 |
-| `BeanfunLogin.zip` | 上述執行檔的壓縮包（另有檔名帶版本號的同一份檔案） |
+| `BeanfunLogin.zip` | 上述執行檔的壓縮包 |
 | `BeanfunLogin.msi` | 安裝包，會建立開始功能表與桌面捷徑 |
 
 程式啟動時會檢查本 repo 的 Releases，有新版時提醒一次；更新方式是下載新檔案取代舊檔，設定會保留。

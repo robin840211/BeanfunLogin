@@ -74,8 +74,7 @@ git push origin master
 以 `1.12.1` 為例，工作流程會在本次執行的提交上建立 `Release-1.12.1`，發布標題為 `BeanfunLogin 1.12.1` 的 Release。更新說明取自兩份 CHANGELOG 中該版本（`### 1.12.1`）的條目，後面接 GitHub 自動產生的說明；CHANGELOG 沒有該版本時只有自動產生的部分。Release 附上：
 
 - `BeanfunLogin.exe`：單檔執行檔
-- `BeanfunLogin-v1.12.1.zip`：含單檔執行檔的壓縮包
-- `BeanfunLogin.zip`：同一個壓縮包的固定檔名版本，供網站的下載按鈕使用
+- `BeanfunLogin.zip`：含單檔執行檔的壓縮包
 - `BeanfunLogin.msi`：Windows 安裝包
 
 發布後，在本機同步並查看 Tag：

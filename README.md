@@ -2,7 +2,7 @@
 
 繁體中文 | [English](README.en.md)
 
-第三方的 Beanfun 遊戲登入器（Windows）。登入 Beanfun 後，為選定的遊戲帳號取得一次性密碼（OTP），並可代為啟動遊戲。
+第三方的 Beanfun 遊戲登入器（Windows），也是俗稱的「豬頭登入器」。登入 Beanfun 後，為選定的遊戲帳號取得一次性密碼（OTP），並可代為啟動遊戲。
 
 [網站](https://robin840211.github.io/BeanfunLogin/) · [下載最新版本](https://github.com/robin840211/BeanfunLogin/releases/latest) · [版本紀錄](CHANGELOG.md)
 
